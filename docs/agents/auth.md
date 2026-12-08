@@ -38,7 +38,7 @@ which Access blocks without credentials. Pass the owner's own Access token
 (`cloudflared` comes from `mise.toml`):
 
 ```sh
-cloudflared access login https://uuu.tkoyasak.dev   # only when the token has expired
+cloudflared access login https://uuu.tkoyasak.dev   # when the token (valid 7 days) has expired
 CF_ACCESS_TOKEN="$(cloudflared access token --app=https://uuu.tkoyasak.dev)" \
 CF_ACCESS_READINESS_ORIGIN=https://uuu.tkoyasak.dev \
   pnpm exec void deploy
