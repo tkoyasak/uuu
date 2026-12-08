@@ -24,28 +24,50 @@ export interface AccessGateInput {
 const jwksSchema = z.object({ keys: z.array(z.looseObject({ kid: z.string() })) });
 
 async function fetchTeamKeys(issuer: string): Promise<Array<Jwk>> {
-  const response = await fetch(new URL("/cdn-cgi/access/certs", issuer));
+  const response = await fetch(new URL("/cdn-cgi/access/certs", issuer), {
+    signal: AbortSignal.timeout(5000),
+  });
   if (!response.ok) {
     throw new Error(`JWKS fetch failed: ${response.status}`);
   }
   return jwksSchema.parse(await response.json()).keys;
 }
 
+export interface KeyCacheOptions {
+  load?: (issuer: string) => Promise<Array<Jwk>>;
+  /** Clock in milliseconds; injectable for tests. */
+  now?: () => number;
+  /** Keys older than this are refetched, so keys Access removed stop verifying. */
+  maxAgeMs?: number;
+  /** An unknown `kid` triggers a refetch at most this often. */
+  cooldownMs?: number;
+}
+
 /**
- * Caches the last fetched JWKS and refetches only when a token names a `kid`
- * it lacks, i.e. after Access rotates its keys.
+ * Caches the team's JWKS per isolate, with jose's `createRemoteJWKSet` defaults:
+ * refetch after 10 minutes, or on an unknown `kid` at most every 30 seconds.
  */
-export function createKeyCache(
-  load: (issuer: string) => Promise<Array<Jwk>> = fetchTeamKeys,
-): KeyLookup {
-  let cached: { issuer: string; keys: Array<Jwk> } | undefined;
-  return async (issuer, kid) => {
-    if (cached?.issuer === issuer && cached.keys.some((key) => key.kid === kid)) {
-      return cached.keys;
-    }
+export function createKeyCache({
+  load = fetchTeamKeys,
+  now = Date.now,
+  maxAgeMs = 600_000,
+  cooldownMs = 30_000,
+}: KeyCacheOptions = {}): KeyLookup {
+  let cached: { issuer: string; keys: Array<Jwk>; fetchedAt: number } | undefined;
+  const refetch = async (issuer: string) => {
     const keys = await load(issuer);
-    cached = { issuer, keys };
+    cached = { issuer, keys, fetchedAt: now() };
     return keys;
+  };
+  return async (issuer, kid) => {
+    if (cached?.issuer !== issuer || now() - cached.fetchedAt >= maxAgeMs) {
+      return refetch(issuer);
+    }
+    const known = cached.keys.some((key) => key.kid === kid);
+    if (!known && now() - cached.fetchedAt >= cooldownMs) {
+      return refetch(issuer);
+    }
+    return cached.keys;
   };
 }
 

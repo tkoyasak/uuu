@@ -101,26 +101,56 @@ describe("accessGate", () => {
   });
 });
 
+function setupKeyCache(responses: Array<Array<Jwk>>) {
+  let clock = 0;
+  let loads = 0;
+  const lookup = createKeyCache({
+    load: async () => responses[Math.min(loads++, responses.length - 1)],
+    now: () => clock,
+  });
+  return {
+    lookup,
+    loads: () => loads,
+    advance: (ms: number) => {
+      clock += ms;
+    },
+  };
+}
+
 describe("createKeyCache", () => {
-  it("fetches the JWKS once while the kid stays known, so requests don't each refetch it", async () => {
-    let loads = 0;
-    const lookup = createKeyCache(async () => {
-      loads += 1;
-      return [{ kid: "k1" }];
-    });
+  it("fetches the JWKS once while it is fresh and the kid is known, so requests don't each refetch it", async () => {
+    const { lookup, loads, advance } = setupKeyCache([[{ kid: "k1" }]]);
     await lookup(teamDomain, "k1");
+    advance(599_999);
     await lookup(teamDomain, "k1");
-    expect(loads).toBe(1);
+    expect(loads()).toBe(1);
   });
 
-  it("refetches when a token names an unknown kid (Access rotated its keys)", async () => {
-    let loads = 0;
-    const lookup = createKeyCache(async () => {
-      loads += 1;
-      return loads === 1 ? [{ kid: "old" }] : [{ kid: "old" }, { kid: "new" }];
-    });
+  it("refetches after 10 minutes, so a key Access removed stops verifying", async () => {
+    const { lookup, loads, advance } = setupKeyCache([[{ kid: "old" }], [{ kid: "new" }]]);
     await lookup(teamDomain, "old");
+    advance(600_000);
+    expect(await lookup(teamDomain, "old")).toEqual([{ kid: "new" }]);
+    expect(loads()).toBe(2);
+  });
+
+  it("refetches for an unknown kid (Access rotated its keys) once the 30s cooldown has passed", async () => {
+    const { lookup, loads, advance } = setupKeyCache([
+      [{ kid: "old" }],
+      [{ kid: "old" }, { kid: "new" }],
+    ]);
+    await lookup(teamDomain, "old");
+    advance(30_000);
     expect(await lookup(teamDomain, "new")).toContainEqual({ kid: "new" });
-    expect(loads).toBe(2);
+    expect(loads()).toBe(2);
+  });
+
+  it("does not refetch for unknown kids within the cooldown, so forged tokens can't trigger a fetch each", async () => {
+    const { lookup, loads, advance } = setupKeyCache([[{ kid: "k1" }]]);
+    await lookup(teamDomain, "k1");
+    advance(29_999);
+    await lookup(teamDomain, "forged-1");
+    await lookup(teamDomain, "forged-2");
+    expect(loads()).toBe(1);
   });
 });
