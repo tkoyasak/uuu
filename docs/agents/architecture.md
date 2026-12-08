@@ -34,6 +34,9 @@ that reaches the app — including static files and, in dev, Vite's
 ## Tooling
 
 - Checks: `vp test`, `vp lint`, `pnpm exec tsc --noEmit -p .`, `pnpm build`.
+- `hono` is pinned to the exact version `void` depends on: pages throw
+  `HTTPException` from it, and Void only recognizes its own copy. Bump both
+  together.
 - `mise.toml` pins Node and pnpm. Use pnpm (via `vp`) — not npm, bun or yarn.
 - The owner's pnpm config enforces `minimumReleaseAge` (7 days) and
   `trustPolicy: no-downgrade`; a newly published version may be skipped or
