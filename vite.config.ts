@@ -28,5 +28,6 @@ export default defineConfig({
       }
     ],
   },
-  plugins: [voidPlugin(), voidSolid()],
+  // Solid HMR requests /@solid-refresh, which the root-level pages/[date] route captures in dev.
+  plugins: [voidPlugin(), voidSolid({ solid: { hot: false } })],
 });

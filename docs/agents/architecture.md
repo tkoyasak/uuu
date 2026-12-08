@@ -13,12 +13,30 @@
 - **Database**: Cloudflare D1 through Void's Drizzle integration
   (`db/schema.ts`, `void db generate`, migrations applied by `void deploy`).
 - **Storage (later)**: R2 via `void/storage`, for images.
-- **Calendar**: Ark UI Solid (`@ark-ui/solid`) DatePicker.
-- **Tests**: Vitest, core logic only: Access JWT verification, date handling,
-  save rules (empty body deletes). No E2E tests.
+- **Calendar**: Ark UI Solid (`@ark-ui/solid`) DatePicker, with
+  `@internationalized/date` for its date values.
+- **Code layout**: pure logic in `src/lib/` (dates, save rule, draft), DB access in `src/lib/entries.ts`, UI in `pages/` and
+  `src/components/`, tests in `tests/`. `routes/api/entry-dates.ts` is the
+  only API route (calendar dots).
+- **Tests**: Vitest, core logic only: date handling, save rules (empty body deletes). No E2E tests.
+
+## Routing constraint
+
+`pages/[date].tsx` sits at the root, so it captures every single-segment path
+that reaches the app — including static files and, in dev, Vite's
+`/@solid-refresh`. Therefore:
+
+- Static files live under `public/app/` (two segments), never directly in
+  `public/`.
+- Solid HMR is off (`voidSolid({ solid: { hot: false } })` in
+  `vite.config.ts`); edits trigger full reloads in dev.
 
 ## Tooling
 
+- Checks: `vp test`, `vp lint`, `pnpm exec tsc --noEmit -p .`, `pnpm build`.
+- `hono` is pinned to the exact version `void` depends on: pages throw
+  `HTTPException` from it, and Void only recognizes its own copy. Bump both
+  together.
 - `mise.toml` pins Node and pnpm. Use pnpm (via `vp`) — not npm, bun or yarn.
 - The owner's pnpm config enforces `minimumReleaseAge` (7 days) and
   `trustPolicy: no-downgrade`; a newly published version may be skipped or
