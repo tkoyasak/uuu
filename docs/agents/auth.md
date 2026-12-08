@@ -33,9 +33,17 @@ dashboard and is not checked by any test.
 
 ## Deploying behind Access
 
-`void deploy` runs readiness checks against the live hostname. With
-`workers_dev` off, set `CF_ACCESS_READINESS_ORIGIN=https://uuu.tkoyasak.dev`
-and supply Access credentials (`CF_ACCESS_TOKEN` from
-`cloudflared access token`, or a service token via `CF_ACCESS_CLIENT_ID` /
-`CF_ACCESS_CLIENT_SECRET`). See
+`void deploy` ends with a readiness check against `https://uuu.tkoyasak.dev`,
+which Access blocks without credentials. Pass the owner's own Access token
+(`cloudflared` comes from `mise.toml`):
+
+```sh
+cloudflared access login https://uuu.tkoyasak.dev   # when the token (valid 7 days) has expired
+CF_ACCESS_TOKEN="$(cloudflared access token --app=https://uuu.tkoyasak.dev)" \
+CF_ACCESS_READINESS_ORIGIN=https://uuu.tkoyasak.dev \
+  pnpm exec void deploy
+```
+
+No service token exists: it would be a long-lived way into the diary that
+skips login. See
 `node_modules/void/docs/integrations/cloudflare.md#cloudflare-access`.
