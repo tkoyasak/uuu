@@ -8,6 +8,12 @@ export default defineConfig({
   worker: {
     compatibility_date: "2026-02-24",
   },
+  // Cloudflare Access on this hostname is the only auth: no other URL may reach the Worker.
+  cloudflare: {
+    workers_dev: false,
+    preview_urls: false,
+    routes: [{ pattern: "uuu.tkoyasak.dev", custom_domain: true }],
+  },
   head: {
     titleTemplate: "%s | uuu",
     htmlAttrs: { lang: "ja" },

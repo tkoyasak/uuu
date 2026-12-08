@@ -8,7 +8,7 @@ Read the relevant doc in `docs/agents/` before touching the code.
 
 - [overview](docs/agents/overview.md) — purpose, scope, what the first version leaves out
 - [architecture](docs/agents/architecture.md) — stack, tooling, deploy
-- [auth](docs/agents/auth.md) — Cloudflare Access and JWT verification
+- [auth](docs/agents/auth.md) — Cloudflare Access, the only auth; keeping it the only entrance
 - [content-model](docs/agents/content-model.md) — entries, dates, save rules
 - [ui](docs/agents/ui.md) — routes, entry page, draft, calendar popup
 - [glossary](docs/agents/glossary.md) — domain terms

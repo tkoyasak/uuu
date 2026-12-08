@@ -15,12 +15,10 @@
 - **Storage (later)**: R2 via `void/storage`, for images.
 - **Calendar**: Ark UI Solid (`@ark-ui/solid`) DatePicker, with
   `@internationalized/date` for its date values.
-- **Code layout**: pure logic in `src/lib/` (dates, save rule, draft, Access
-  gate), DB access in `src/lib/entries.ts`, UI in `pages/` and
+- **Code layout**: pure logic in `src/lib/` (dates, save rule, draft), DB access in `src/lib/entries.ts`, UI in `pages/` and
   `src/components/`, tests in `tests/`. `routes/api/entry-dates.ts` is the
   only API route (calendar dots).
-- **Tests**: Vitest, core logic only: Access JWT verification, date handling,
-  save rules (empty body deletes). No E2E tests.
+- **Tests**: Vitest, core logic only: date handling, save rules (empty body deletes). No E2E tests.
 
 ## Routing constraint
 
