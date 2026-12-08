@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vp test",
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
@@ -14,18 +14,21 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "void": "1.12.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "typescript": "^7.0.2",
     "@cloudflare/oxlint-config": "^0.2.0",
+    "@void/solid": "1.12.2",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0",
-    "@void/solid": "1.12.2"
+    "void": "1.12.2"
   },
   "private": true,
   "type": "module",
   "dependencies": {
+    "@ark-ui/solid": "5.40.1",
     "hono": "^4.11.9",
+    "jose": "6.2.19",
     "solid-js": "^1.9.11",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@internationalized/date": "3.12.4"
   }
 }

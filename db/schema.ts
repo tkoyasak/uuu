@@ -1,8 +1,11 @@
-import { sql } from "void/db";
-import { integer, sqliteTable, text } from "void/schema-d1";
+import { sqliteTable, text } from "void/schema-d1";
 
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  text: text("text").notNull(),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
+export const entries = sqliteTable("entries", {
+  /** Entry date, `YYYY-MM-DD` in Asia/Tokyo. One entry per date. */
+  date: text("date").primaryKey(),
+  /** Markdown by convention, stored verbatim. */
+  body: text("body").notNull(),
+  /** ISO timestamps, set by the app. */
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
 });

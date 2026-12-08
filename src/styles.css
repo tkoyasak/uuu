@@ -1,0 +1,206 @@
+:root {
+  --bg: #faf8f4;
+  --fg: #24222b;
+  --muted: #8a8580;
+  --line: #e4dfd6;
+  --accent: #b5543a;
+  --surface: #ffffff;
+  --radius: 10px;
+
+  color-scheme: light dark;
+  font:
+    17px/1.7 system-ui,
+    -apple-system,
+    "Hiragino Sans",
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+
+  @media (prefers-color-scheme: dark) {
+    --bg: #1b1a20;
+    --fg: #ece8df;
+    --muted: #8d8893;
+    --line: #34313b;
+    --accent: #e08a6e;
+    --surface: #24222b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 8px
+    calc(env(safe-area-inset-left) + 16px);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-date {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.icon-button,
+.save-button {
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-button:hover {
+  background: var(--line);
+}
+
+.save-button {
+  padding: 0 16px;
+  color: var(--bg);
+  background: var(--fg);
+  font-weight: 600;
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+}
+
+.body {
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  padding: 16px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 16px);
+  font: inherit;
+  /* 16px+ keeps iOS Safari from zooming in on focus. */
+  font-size: max(16px, 1rem);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  resize: none;
+}
+
+.body::placeholder {
+  color: var(--muted);
+}
+
+.calendar {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.calendar-title {
+  font-weight: 600;
+}
+
+.calendar-table {
+  border-collapse: collapse;
+}
+
+.calendar-table th {
+  width: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.calendar-table td {
+  padding: 1px;
+}
+
+.calendar-day {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-day:hover {
+  background: var(--line);
+}
+
+.calendar-day[data-today] {
+  font-weight: 700;
+}
+
+.calendar-day[data-selected] {
+  color: var(--bg);
+  background: var(--fg);
+}
+
+.calendar-day[data-outside-range] {
+  visibility: hidden;
+}
+
+.calendar-day[data-disabled] {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.calendar-day[data-marked]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.calendar-day[data-selected][data-marked]::after {
+  background: var(--bg);
+}
