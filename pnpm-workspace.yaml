@@ -1,0 +1,13 @@
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+  sharp: true
+  workerd: true
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
+peerDependencyRules:
+  allowedVersions:
+    vite: "*"
+# tsrs@0.0.0-bootstrap.0 was a staged-publish placeholder; later CI publishes rank lower and trip ERR_PNPM_TRUST_DOWNGRADE.
+trustPolicyExclude:
+  - tsrs@7.1.0-beta.tsrs4
