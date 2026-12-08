@@ -18,6 +18,8 @@ There are no in-app accounts. Void's built-in Better Auth is not used.
   (`https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`), checking
   signature, `aud` (the Access application AUD tag), issuer and expiry.
   Missing or invalid → 403.
+- Verification uses Hono's `verifyWithJwks` (`hono/jwt`). The JWKS is cached
+  per isolate and refetched only when a token names an unknown `kid`.
 - Team domain and AUD tag are `ACCESS_TEAM_DOMAIN` (team origin URL) and
   `ACCESS_AUD`, declared in `env.ts` and set with `void secret put`. They are
   optional in the schema so local dev runs without them; when unset in

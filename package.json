@@ -25,10 +25,9 @@
   "type": "module",
   "dependencies": {
     "@ark-ui/solid": "5.40.1",
+    "@internationalized/date": "3.12.4",
     "hono": "^4.11.9",
-    "jose": "6.2.19",
     "solid-js": "^1.9.11",
-    "zod": "^4.6.7",
-    "@internationalized/date": "3.12.4"
+    "zod": "^4.6.7"
   }
 }

@@ -20,9 +20,6 @@ importers:
       hono:
         specifier: ^4.11.9
         version: 4.13.19
-      jose:
-        specifier: 6.2.19
-        version: 6.2.19
       solid-js:
         specifier: ^1.9.11
         version: 1.9.19
