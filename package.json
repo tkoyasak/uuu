@@ -1,0 +1,31 @@
+{
+  "name": "uuu",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "postinstall": "void prepare"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "void": "1.12.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "typescript": "^7.0.2",
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "vite-plus": "1.8.0",
+    "@void/solid": "1.12.2"
+  },
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hono": "^4.11.9",
+    "solid-js": "^1.9.11",
+    "zod": "^4.6.7"
+  }
+}
