@@ -109,6 +109,7 @@ describe("createAutosave", () => {
     const errors: Array<unknown> = [];
     const autosave = createAutosave({
       initial: "a",
+      delayMs: 1000,
       save: async (body) => {
         calls.push(body);
         if (calls.length === 1) {
