@@ -15,10 +15,10 @@ import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
 import type { SavedEntry } from "../lib/draft";
+import { attrs, create } from "@stylexjs/stylex";
+import { buttons } from "../styles/buttons.stylex";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
-
-const saveButton =
-  "inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-control border border-transparent bg-fg px-4 font-semibold text-bg [-webkit-tap-highlight-color:transparent] disabled:cursor-progress disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-60";
+import { colors, radii, shadows } from "../styles/tokens.stylex";
 
 export const Route = createFileRoute("/$date")({
   loader: ({ params }) => loadEntryPage({ data: params.date }),
@@ -110,18 +110,18 @@ function Editor(props: EditorProps) {
 
   return (
     <form
-      class="flex h-dvh flex-col"
+      {...attrs(styles.entry)}
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <header class="sticky top-0 z-1 flex items-center gap-2 border-b border-line bg-bg pt-[calc(env(safe-area-inset-top)+8px)] pr-[calc(env(safe-area-inset-right)+12px)] pb-2 pl-[calc(env(safe-area-inset-left)+16px)]">
-        <h1 class="flex-1 text-[17px] font-semibold">{formatEntryDate(props.date)}</h1>
+      <header {...attrs(styles.topbar)}>
+        <h1 {...attrs(styles.date)}>{formatEntryDate(props.date)}</h1>
         <CalendarPopup date={props.date} today={props.today} />
         <Button
           type="submit"
-          class={saveButton}
+          {...attrs(buttons.base, buttons.save)}
           disabled={!hydrated() || status() === "saving"}
           // aria-disabled only once hydrated: the server render needs the native attribute.
           focusableWhenDisabled={hydrated()}
@@ -130,12 +130,12 @@ function Editor(props: EditorProps) {
         </Button>
       </header>
       <Show when={saveError() !== null}>
-        <p class="border-b border-line px-4 py-2 text-accent" role="alert">
+        <p {...attrs(styles.error)} role="alert">
           保存できませんでした: {saveError()}
         </p>
       </Show>
       <Textarea
-        class="w-full flex-1 resize-none bg-transparent pt-4 pr-[calc(env(safe-area-inset-right)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)] pl-[calc(env(safe-area-inset-left)+16px)] text-[length:max(16px,1rem)] outline-none placeholder:text-muted"
+        {...attrs(styles.body)}
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
@@ -148,17 +148,17 @@ function Editor(props: EditorProps) {
       />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
-        <AlertDialogBackdrop class="fixed inset-0 bg-black/30" />
-        <AlertDialogContent class="fixed top-[30%] left-1/2 w-[min(360px,calc(100vw-32px))] -translate-1/2 rounded-card border border-line bg-surface p-5 shadow-popup">
-          <AlertDialogTitle class="mb-1 text-[17px] font-bold">書きかけがあります</AlertDialogTitle>
-          <AlertDialogDescription class="mb-4 text-muted">
+        <AlertDialogBackdrop {...attrs(styles.backdrop)} />
+        <AlertDialogContent {...attrs(styles.dialog)}>
+          <AlertDialogTitle {...attrs(styles.dialogTitle)}>書きかけがあります</AlertDialogTitle>
+          <AlertDialogDescription {...attrs(styles.dialogDescription)}>
             保存していない書きかけを復元しますか？
           </AlertDialogDescription>
-          <div class="flex justify-end gap-2">
-            <AlertDialogClose class="min-h-10 cursor-pointer rounded-control px-4" value="discard">
+          <div {...attrs(styles.dialogActions)}>
+            <AlertDialogClose {...attrs(buttons.text)} value="discard">
               破棄
             </AlertDialogClose>
-            <AlertDialogClose class={saveButton} value="restore">
+            <AlertDialogClose {...attrs(buttons.base, buttons.save)} value="restore">
               復元
             </AlertDialogClose>
           </div>
@@ -167,3 +167,96 @@ function Editor(props: EditorProps) {
     </form>
   );
 }
+
+const styles = create({
+  entry: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100dvh",
+  },
+  topbar: {
+    position: "sticky",
+    top: 0,
+    zIndex: 1,
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: "calc(env(safe-area-inset-top) + 8px)",
+    paddingRight: "calc(env(safe-area-inset-right) + 12px)",
+    paddingBottom: 8,
+    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
+    backgroundColor: colors.bg,
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: colors.line,
+  },
+  date: {
+    flex: 1,
+    margin: 0,
+    fontSize: 17,
+    fontWeight: 600,
+  },
+  error: {
+    margin: 0,
+    paddingBlock: 8,
+    paddingInline: 16,
+    color: colors.accent,
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: colors.line,
+  },
+  body: {
+    flex: 1,
+    width: "100%",
+    margin: 0,
+    paddingTop: 16,
+    paddingRight: "calc(env(safe-area-inset-right) + 16px)",
+    paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
+    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
+    font: "inherit",
+    fontSize: "max(16px, 1rem)",
+    color: "inherit",
+    backgroundColor: "transparent",
+    borderStyle: "none",
+    outline: "none",
+    resize: "none",
+    "::placeholder": {
+      color: colors.muted,
+    },
+  },
+  backdrop: {
+    position: "fixed",
+    inset: 0,
+    backgroundColor: "rgb(0 0 0 / 30%)",
+  },
+  dialog: {
+    position: "fixed",
+    top: "30%",
+    left: "50%",
+    translate: "-50% -50%",
+    width: "min(360px, calc(100vw - 32px))",
+    padding: 20,
+    color: colors.fg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: colors.line,
+    borderRadius: radii.card,
+    boxShadow: shadows.popup,
+  },
+  dialogTitle: {
+    marginTop: 0,
+    marginBottom: 4,
+    fontSize: 17,
+  },
+  dialogDescription: {
+    marginTop: 0,
+    marginBottom: 16,
+    color: colors.muted,
+  },
+  dialogActions: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: 8,
+  },
+});

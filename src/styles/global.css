@@ -1,0 +1,27 @@
+@layer ui-sdk;
+
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+  font:
+    17px/1.7 system-ui,
+    -apple-system,
+    "Hiragino Sans",
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}

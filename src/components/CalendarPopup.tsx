@@ -13,16 +13,16 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { useNavigate } from "@tanstack/solid-router";
 import { createEffect, createSignal, onFlush } from "solid-js";
+import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../server/entries";
+import { colors, radii, shadows } from "../styles/tokens.stylex";
+import { buttons } from "../styles/buttons.stylex";
 
 interface Props {
   /** The open entry date. */
   date: string;
   today: string;
 }
-
-const iconButton =
-  "inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-control border border-transparent [-webkit-tap-highlight-color:transparent] not-disabled:not-aria-disabled:hover:bg-line disabled:cursor-default disabled:opacity-30 aria-disabled:cursor-default aria-disabled:opacity-30";
 
 const monthOf = (date: string) => date.slice(0, 7);
 
@@ -66,11 +66,11 @@ export function CalendarPopup(props: Props) {
         setOpen(next);
       }}
     >
-      <PopoverTrigger class={iconButton} aria-label="カレンダーを開く">
+      <PopoverTrigger {...attrs(buttons.base, buttons.icon)} aria-label="カレンダーを開く">
         <CalendarIcon />
       </PopoverTrigger>
       <PopoverContent
-        class="rounded-card border border-line bg-surface p-3 text-fg shadow-popup data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:pb-[calc(env(safe-area-inset-bottom)+12px)]"
+        {...attrs(styles.popup)}
         side="bottom"
         align="end"
         sideOffset={8}
@@ -94,26 +94,28 @@ export function CalendarPopup(props: Props) {
           weekdayFormat="narrow"
           showOutsideDays={false}
         >
-          <div class="mb-1 flex items-center justify-between">
-            <CalendarPrevious class={iconButton} aria-label="前の月">
+          <div {...attrs(styles.nav)}>
+            <CalendarPrevious {...attrs(buttons.base, buttons.icon)} aria-label="前の月">
               ‹
             </CalendarPrevious>
-            <CalendarHeading class="text-[17px] font-semibold" />
-            <CalendarNext class={iconButton} aria-label="次の月">
+            <CalendarHeading {...attrs(styles.title)} />
+            <CalendarNext {...attrs(buttons.base, buttons.icon)} aria-label="次の月">
               ›
             </CalendarNext>
           </div>
-          <CalendarGrid class="mx-auto border-separate border-spacing-0.5">
+          <CalendarGrid {...attrs(styles.grid)}>
             <CalendarWeekdays>
-              {(index) => (
-                <CalendarWeekday index={index} class="text-[12px] font-medium text-muted" />
-              )}
+              {(index) => <CalendarWeekday index={index} {...attrs(styles.weekday)} />}
             </CalendarWeekdays>
             <CalendarWeeks>
               {(cell) => (
                 <CalendarDay
                   value={cell.date}
-                  class="relative size-10 cursor-pointer rounded-full p-0 text-center tabular-nums not-data-disabled:hover:bg-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg data-today:font-bold data-selected:bg-fg data-selected:text-bg data-disabled:cursor-default data-disabled:text-muted data-disabled:opacity-40 data-marked:after:absolute data-marked:after:bottom-[5px] data-marked:after:left-1/2 data-marked:after:size-[5px] data-marked:after:-translate-x-1/2 data-marked:after:rounded-full data-marked:after:bg-accent data-selected:data-marked:after:bg-bg"
+                  {...attrs(
+                    styles.day,
+                    marked().has(cell.date) && styles.marked,
+                    marked().has(cell.date) && cell.date === props.date && styles.markedSelected,
+                  )}
                   data-marked={marked().has(cell.date) ? "" : undefined}
                 >
                   {Number(cell.date.slice(8))}
@@ -126,6 +128,85 @@ export function CalendarPopup(props: Props) {
     </Popover>
   );
 }
+
+const styles = create({
+  popup: {
+    padding: 12,
+    paddingBottom: {
+      default: 12,
+      "[data-presentation='sheet']": "calc(env(safe-area-inset-bottom) + 12px)",
+    },
+    color: colors.fg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: colors.line,
+    borderRadius: {
+      default: radii.card,
+      "[data-presentation='sheet']": `${radii.card} ${radii.card} 0 0`,
+    },
+    boxShadow: shadows.popup,
+  },
+  nav: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 4,
+  },
+  title: {
+    margin: 0,
+    fontSize: 17,
+    fontWeight: 600,
+  },
+  grid: {
+    marginInline: "auto",
+    borderCollapse: "separate",
+    borderSpacing: 2,
+  },
+  weekday: {
+    fontSize: 12,
+    fontWeight: 500,
+    color: colors.muted,
+  },
+  day: {
+    position: "relative",
+    width: 40,
+    height: 40,
+    padding: 0,
+    textAlign: "center",
+    borderRadius: "50%",
+    cursor: { default: "pointer", "[data-disabled]": "default" },
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: { default: null, "[data-today]": 700 },
+    color: { default: null, "[data-selected]": colors.bg, "[data-disabled]": colors.muted },
+    backgroundColor: {
+      default: null,
+      ":hover:not([data-disabled])": colors.line,
+      "[data-selected]": colors.fg,
+    },
+    opacity: { default: null, "[data-disabled]": 0.4 },
+    outline: { default: null, ":focus-visible": `2px solid ${colors.fg}` },
+    outlineOffset: { default: null, ":focus-visible": -2 },
+  },
+  marked: {
+    "::after": {
+      content: '""',
+      position: "absolute",
+      bottom: 5,
+      left: "50%",
+      translate: "-50%",
+      width: 5,
+      height: 5,
+      borderRadius: "50%",
+      backgroundColor: colors.accent,
+    },
+  },
+  markedSelected: {
+    "::after": {
+      backgroundColor: colors.bg,
+    },
+  },
+});
 
 function CalendarIcon() {
   return (
