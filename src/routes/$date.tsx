@@ -135,7 +135,6 @@ function Editor(props: EditorProps) {
         </p>
       </Show>
       <Textarea
-        // 16px+ keeps iOS Safari from zooming in on focus.
         class="w-full flex-1 resize-none bg-transparent pt-4 pr-[calc(env(safe-area-inset-right)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)] pl-[calc(env(safe-area-inset-left)+16px)] text-[length:max(16px,1rem)] outline-none placeholder:text-muted"
         name="body"
         aria-label="本文"
