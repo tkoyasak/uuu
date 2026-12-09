@@ -7,12 +7,13 @@ import {
   AlertDialogTitle,
   createAlertDialogController,
 } from "@ui-sdk/solid/alert-dialog";
-import { Button } from "@ui-sdk/solid/button";
 import { Textarea } from "@ui-sdk/solid/textarea";
-import { createFileRoute, useRouter } from "@tanstack/solid-router";
-import { Show, createEffect, createSignal, onSettled, untrack } from "solid-js";
+import { createFileRoute } from "@tanstack/solid-router";
+import { Show, createSignal, onSettled, untrack } from "solid-js";
 import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
+import { createAutosave } from "../lib/autosave";
+import type { AutosaveStatus } from "../lib/autosave";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
 import type { SavedEntry } from "../lib/draft";
 import { attrs, create } from "@stylexjs/stylex";
@@ -22,6 +23,8 @@ import { colors, radii, shadows } from "../styles/tokens.stylex";
 
 export const Route = createFileRoute("/$date")({
   loader: ({ params }) => loadEntryPage({ data: params.date }),
+  // Never reuse a visited date's data: the editor opens from it, and the entry changes without the router knowing.
+  gcTime: 0,
   head: ({ loaderData }) => ({
     meta: [{ title: loaderData ? `${formatEntryDate(loaderData.date)} | uuu` : "uuu" }],
   }),
@@ -48,20 +51,37 @@ interface EditorProps {
   opened: SavedEntry | null;
 }
 
-type Status = "idle" | "saving" | "saved";
-
 function Editor(props: EditorProps) {
-  const router = useRouter();
-  // Before hydration a click would submit the form natively, as a GET with the body in the URL.
-  const [hydrated, setHydrated] = createSignal(false);
   const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
-  const [status, setStatus] = createSignal<Status>("idle");
+  const [status, setStatus] = createSignal<AutosaveStatus>("saved");
   const [saveError, setSaveError] = createSignal<string | null>(null);
   const restoreDialog = createAlertDialogController();
 
+  const { date, opened } = untrack(() => props);
+  const autosave = createAutosave({
+    initial: opened?.body ?? "",
+    save: (text) => saveEntryBody({ data: { date, body: text } }),
+    onStatus: (next, error) => {
+      setStatus(next);
+      setSaveError(
+        next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
+      );
+    },
+    // Keep the draft if more was typed while this save was in flight.
+    onSaved: (saved) => {
+      if (body() === saved) {
+        clearDraft(date);
+      }
+    },
+  });
+
+  const edit = (text: string) => {
+    setBody(text);
+    writeDraft(date, text);
+    autosave.change(text);
+  };
+
   onSettled(() => {
-    setHydrated(true);
-    const { date, opened } = props;
     const draft = readDraft(date);
     if (!shouldOfferRestore(draft, opened)) {
       clearDraft(date);
@@ -70,7 +90,7 @@ function Editor(props: EditorProps) {
     const asking = new AbortController();
     void restoreDialog.open({ signal: asking.signal }).then((result) => {
       if (result.returnValue === "restore") {
-        setBody(draft.body);
+        edit(draft.body);
       } else if (result.returnValue === "discard") {
         clearDraft(date);
       }
@@ -78,56 +98,27 @@ function Editor(props: EditorProps) {
     return () => asking.abort();
   });
 
-  createEffect(
-    () => status(),
-    (current) => {
-      if (current !== "saved") {
-        return;
-      }
-      const timer = setTimeout(() => setStatus("idle"), 2000);
-      return () => clearTimeout(timer);
-    },
-  );
-
-  const save = async () => {
-    if (status() === "saving") {
-      return;
-    }
-    const { date } = props;
-    setStatus("saving");
-    setSaveError(null);
-    try {
-      await saveEntryBody({ data: { date, body: body() } });
-      clearDraft(date);
-      setStatus("saved");
-      // Reload the entry so its updatedAt matches what was just saved.
-      await router.invalidate();
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : String(error));
-      setStatus("idle");
+  // Leaving the date (the keyed editor unmounts) or hiding the page (iPhone backgrounding) saves at once.
+  const flushWhenHidden = () => {
+    if (document.visibilityState === "hidden") {
+      void autosave.flush();
     }
   };
+  onSettled(() => {
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      void autosave.flush();
+    };
+  });
 
   return (
-    <form
-      {...attrs(styles.entry)}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
+    <div {...attrs(styles.entry)}>
       <header {...attrs(styles.topbar)}>
-        <h1 {...attrs(styles.date)}>{formatEntryDate(props.date)}</h1>
         <CalendarPopup date={props.date} today={props.today} />
-        <Button
-          type="submit"
-          {...attrs(buttons.base, buttons.save)}
-          disabled={!hydrated() || status() === "saving"}
-          // aria-disabled only once hydrated: the server render needs the native attribute.
-          focusableWhenDisabled={hydrated()}
-        >
-          {status() === "saving" ? "保存中…" : status() === "saved" ? "保存しました" : "保存"}
-        </Button>
+        <Show when={status() === "pending" || status() === "saving"}>
+          <span {...attrs(styles.status)}>保存中…</span>
+        </Show>
       </header>
       <Show when={saveError() !== null}>
         <p {...attrs(styles.error)} role="alert">
@@ -139,12 +130,8 @@ function Editor(props: EditorProps) {
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
-        submitShortcut="mod+enter"
         value={body()}
-        onValueChange={(value) => {
-          setBody(value);
-          writeDraft(props.date, value);
-        }}
+        onValueChange={edit}
       />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
@@ -164,7 +151,7 @@ function Editor(props: EditorProps) {
           </div>
         </AlertDialogContent>
       </AlertDialog>
-    </form>
+    </div>
   );
 }
 
@@ -190,11 +177,9 @@ const styles = create({
     paddingTop: "calc(env(safe-area-inset-top) + 8px)",
     top: 0,
   },
-  date: {
-    margin: 0,
-    flex: "1",
-    fontSize: 17,
-    fontWeight: 600,
+  status: {
+    color: colors.muted,
+    fontSize: 13,
   },
   error: {
     margin: 0,

@@ -43,7 +43,7 @@ describe("isOpenableDate", () => {
 });
 
 describe("formatEntryDate", () => {
-  it("formats in Japanese with the weekday of that calendar day", () => {
-    expect(formatEntryDate("2026-12-08")).toBe("2026年12月8日(火)");
+  it("formats as the date plus the English weekday of that calendar day", () => {
+    expect(formatEntryDate("2026-12-08")).toBe("2026-12-08 Tue");
   });
 });

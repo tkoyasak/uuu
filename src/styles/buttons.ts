@@ -31,9 +31,8 @@ export const buttons = create({
     paddingInline: 16,
     backgroundColor: colors.fg,
     color: colors.bg,
-    cursor: { "[aria-disabled='true']": "progress", default: "pointer", ":disabled": "progress" },
+    cursor: "pointer",
     fontWeight: 600,
-    opacity: { "[aria-disabled='true']": 0.6, default: null, ":disabled": 0.6 },
   },
   text: {
     font: "inherit",
