@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/solid-router";
 import { attrs, create } from "@stylexjs/stylex";
+import { DevStyleXInject } from "../components/DevStyleXInject";
 import appCss from "../styles/global.css?url";
 import { colors } from "../styles/tokens.stylex";
 
@@ -17,13 +18,10 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }] : []),
       { rel: "manifest", href: "/app/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/app/apple-touch-icon.png" },
     ],
   }),
-  scripts: () =>
-    import.meta.env.DEV ? [{ type: "module", src: "/@id/virtual:stylex:runtime" }] : [],
   shellComponent: RootDocument,
 });
 
@@ -34,6 +32,7 @@ function RootDocument(props: { children: JSX.Element }) {
         {/* In the shell, not head(): the client ignores a charset meta. */}
         <meta charset="utf-8" />
         <HeadContent />
+        <DevStyleXInject />
       </head>
       <body>
         {props.children}
