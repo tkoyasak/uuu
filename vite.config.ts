@@ -44,13 +44,12 @@ export default defineConfig({
       optimizeDeps: { include: ["@solidjs/web"] },
     },
   },
-  plugins: [
+  // oxlint-disable-next-line typescript/no-unsafe-return -- @stylexjs/unplugin types every plugin as any.
+  plugins: lazyPlugins(() => [
     stylex(),
-    lazyPlugins(() => [
-      cloudflare({ viteEnvironment: { name: "ssr" } }),
-      tanstackStart(),
-      precompile.vite({ prune: false }),
-      viteSolid({ ssr: true }),
-    ]),
-  ],
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    tanstackStart(),
+    precompile.vite({ prune: false }),
+    viteSolid({ ssr: true }),
+  ]),
 });
