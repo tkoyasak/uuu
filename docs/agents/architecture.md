@@ -53,7 +53,7 @@
 
 ## Deploy
 
-- Manual from the owner's machine: `pnpm deploy` (apply remote D1
+- Manual from the owner's machine: `pnpm run deploy` (apply remote D1
   migrations, then `cf deploy`, which builds and uploads). No GitHub Actions
   workflow.
 - Production host: `uuu.tkoyasak.dev` (Custom Domain), `workers_dev` off. See
