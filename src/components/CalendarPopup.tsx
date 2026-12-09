@@ -15,7 +15,7 @@ import { useNavigate } from "@tanstack/solid-router";
 import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../server/entries";
-import { colors, radii, shadows } from "../tokens.stylex";
+import { colors, radii, shadows } from "../styles/tokens.stylex";
 import { buttons } from "./buttons";
 
 interface Props {

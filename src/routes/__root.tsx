@@ -2,8 +2,8 @@ import type { JSX } from "@solidjs/web";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/solid-router";
 import { attrs, create } from "@stylexjs/stylex";
 import { DevStyleXInject } from "../components/DevStyleXInject";
-import appCss from "../styles.css?url";
-import { colors } from "../tokens.stylex";
+import appCss from "../styles/global.css?url";
+import { colors } from "../styles/tokens.stylex";
 
 export const Route = createRootRoute({
   head: () => ({

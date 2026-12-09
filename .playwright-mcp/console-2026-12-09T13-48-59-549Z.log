@@ -1,8 +1,0 @@
-[   12663ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:3000/@vite/client:1080
-[   37661ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:3000/@vite/client:1080
-[   57644ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:3000/@vite/client:1080
-[   57649ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.23/node_modules/@ui-sdk/core/dist/components/select/select-keyboard.js?v=cc4e2850:1
-[   57649ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.23/node_modules/@ui-sdk/core/dist/foundation/drag-and-drop/pointer.js?v=cc4e2850:1
-[   57655ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.23/node_modules/@ui-sdk/core/dist/foundation/popups/safe-area.js?v=cc4e2850:1
-[   57656ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/2026-12-09:1
-[   57665ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.23/node_modules/@ui-sdk/core/dist/foundation/shortcuts/create-shortcuts.js?v=cc4e2850:1

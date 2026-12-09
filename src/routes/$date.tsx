@@ -18,7 +18,7 @@ import type { SavedEntry } from "../lib/draft";
 import { attrs, create } from "@stylexjs/stylex";
 import { buttons } from "../components/buttons";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
-import { colors, radii, shadows } from "../tokens.stylex";
+import { colors, radii, shadows } from "../styles/tokens.stylex";
 
 export const Route = createFileRoute("/$date")({
   loader: ({ params }) => loadEntryPage({ data: params.date }),
