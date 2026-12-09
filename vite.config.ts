@@ -9,7 +9,6 @@ export default defineConfig({
   plugins: [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
-    // After the router plugin (it splits route modules) and before react() (it rewrites them).
     precompile.vite({ prune: false }),
     viteReact(),
   ],
