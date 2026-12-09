@@ -13,7 +13,6 @@ import { Show, createSignal, onSettled, untrack } from "solid-js";
 import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
 import { createAutosave } from "../lib/autosave";
-import type { AutosaveStatus } from "../lib/autosave";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
 import type { SavedEntry } from "../lib/draft";
 import { attrs, create } from "@stylexjs/stylex";
@@ -33,7 +32,7 @@ export const Route = createFileRoute("/$date")({
 
 function EntryPage() {
   const page = Route.useLoaderData();
-  // Recreate per date so the text, status and draft belong to exactly one entry date.
+  // Recreate per date so the text, error and draft belong to exactly one entry date.
   return (
     <Show when={page().date} keyed>
       {(date) => {
@@ -53,7 +52,6 @@ interface EditorProps {
 
 function Editor(props: EditorProps) {
   const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
-  const [status, setStatus] = createSignal<AutosaveStatus>("saved");
   const [saveError, setSaveError] = createSignal<string | null>(null);
   const restoreDialog = createAlertDialogController();
 
@@ -62,7 +60,6 @@ function Editor(props: EditorProps) {
     initial: opened?.body ?? "",
     save: (text) => saveEntryBody({ data: { date, body: text } }),
     onStatus: (next, error) => {
-      setStatus(next);
       setSaveError(
         next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
       );
@@ -114,12 +111,12 @@ function Editor(props: EditorProps) {
 
   return (
     <div {...attrs(styles.entry)}>
-      <header {...attrs(styles.topbar)}>
-        <CalendarPopup date={props.date} today={props.today} />
-        <Show when={status() === "pending" || status() === "saving"}>
-          <span {...attrs(styles.status)}>保存中…</span>
-        </Show>
-      </header>
+      <h1 {...attrs(styles.heading)}>
+        <span {...attrs(styles.muted)} aria-hidden="true">
+          ######{" "}
+        </span>
+        {formatEntryDate(props.date)}
+      </h1>
       <Show when={saveError() !== null}>
         <p {...attrs(styles.error)} role="alert">
           保存できませんでした: {saveError()}
@@ -133,6 +130,9 @@ function Editor(props: EditorProps) {
         value={body()}
         onValueChange={edit}
       />
+      <footer {...attrs(styles.bottombar)}>
+        <CalendarPopup date={props.date} today={props.today} />
+      </footer>
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
         <AlertDialogBackdrop {...attrs(styles.backdrop)} />
@@ -161,25 +161,28 @@ const styles = create({
     flexDirection: "column",
     height: "100dvh",
   },
-  topbar: {
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: colors.bg,
-    display: "flex",
-    position: "sticky",
-    zIndex: 1,
-    borderBottomColor: colors.line,
-    borderBottomStyle: "solid",
-    borderBottomWidth: 1,
-    paddingBottom: 8,
+  heading: {
+    margin: 0,
+    fontFamily: "inherit",
+    fontSize: "max(16px, 1rem)",
+    fontWeight: "inherit",
+    paddingBottom: 0,
     paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
-    paddingRight: "calc(env(safe-area-inset-right) + 12px)",
-    paddingTop: "calc(env(safe-area-inset-top) + 8px)",
-    top: 0,
+    paddingRight: "calc(env(safe-area-inset-right) + 16px)",
+    paddingTop: "calc(env(safe-area-inset-top) + 16px)",
   },
-  status: {
+  muted: {
     color: colors.muted,
-    fontSize: 13,
+  },
+  bottombar: {
+    backgroundColor: colors.bg,
+    borderTopColor: colors.line,
+    borderTopStyle: "solid",
+    borderTopWidth: 1,
+    paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)",
+    paddingLeft: "calc(env(safe-area-inset-left) + 12px)",
+    paddingRight: "calc(env(safe-area-inset-right) + 12px)",
+    paddingTop: 8,
   },
   error: {
     margin: 0,
@@ -200,10 +203,10 @@ const styles = create({
     color: "inherit",
     fontSize: "max(16px, 1rem)",
     resize: "none",
-    paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
+    paddingBottom: 16,
     paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
     paddingRight: "calc(env(safe-area-inset-right) + 16px)",
-    paddingTop: 16,
+    paddingTop: 8,
     width: "100%",
     "::placeholder": {
       color: colors.muted,

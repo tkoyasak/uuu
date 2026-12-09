@@ -14,7 +14,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { useNavigate } from "@tanstack/solid-router";
 import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
-import { formatEntryDate } from "../lib/date";
 import { fetchEntryDates } from "../server/entries";
 import { colors, radii, shadows } from "../styles/tokens.stylex";
 import { buttons } from "../styles/buttons";
@@ -27,7 +26,7 @@ interface Props {
 
 const monthOf = (date: string) => date.slice(0, 7);
 
-/** The entry date as a heading whose button opens a month calendar; days with an entry get a dot, future days are disabled. */
+/** A calendar icon button that opens a month calendar upward; days with an entry get a dot, future days are disabled. */
 export function CalendarPopup(props: Props) {
   const navigate = useNavigate();
   const [open, setOpen] = createSignal(false);
@@ -57,104 +56,94 @@ export function CalendarPopup(props: Props) {
   );
 
   return (
-    <h1 {...attrs(styles.heading)}>
-      <Popover
-        presentation="auto"
-        open={open()}
-        onOpenChange={(next) => {
-          if (next) {
-            setMonth(monthOf(props.date));
-          }
-          setOpen(next);
-        }}
-      >
-        <PopoverTrigger {...attrs(styles.trigger)}>{formatEntryDate(props.date)}</PopoverTrigger>
-        <PopoverContent
-          {...attrs(styles.popup)}
-          side="bottom"
-          align="start"
-          sideOffset={8}
-          aria-label="カレンダー"
+    <Popover
+      presentation="auto"
+      open={open()}
+      onOpenChange={(next) => {
+        if (next) {
+          setMonth(monthOf(props.date));
+        }
+        setOpen(next);
+      }}
+    >
+      <PopoverTrigger {...attrs(buttons.base, buttons.icon)} aria-label="カレンダー">
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         >
-          <Calendar
-            value={props.date}
-            onValueChange={(picked) => {
-              // Close now, not when the navigation it starts settles.
-              onFlush(() => setOpen(false));
-              if (typeof picked === "string" && picked !== props.date) {
-                void navigate({ to: "/$date", params: { date: picked } });
-              }
-            }}
-            month={month()}
-            onMonthChange={setMonth}
-            today={props.today}
-            max={props.today}
-            locale="en-US"
-            weekStartsOn={0}
-            weekdayFormat="short"
-            monthFormat="short"
-            showOutsideDays={false}
-          >
-            <div {...attrs(styles.nav)}>
-              <CalendarPrevious {...attrs(buttons.base, buttons.icon)} aria-label="前の月">
-                ‹
-              </CalendarPrevious>
-              <CalendarHeading {...attrs(styles.title)} />
-              <CalendarNext {...attrs(buttons.base, buttons.icon)} aria-label="次の月">
-                ›
-              </CalendarNext>
-            </div>
-            <CalendarGrid {...attrs(styles.grid)}>
-              <CalendarWeekdays>
-                {(index) => <CalendarWeekday index={index} {...attrs(styles.weekday)} />}
-              </CalendarWeekdays>
-              <CalendarWeeks>
-                {(cell) => (
-                  <CalendarDay
-                    value={cell.date}
-                    {...attrs(
-                      styles.day,
-                      marked().has(cell.date) && styles.marked,
-                      marked().has(cell.date) && cell.date === props.date && styles.markedSelected,
-                    )}
-                    data-marked={marked().has(cell.date) ? "" : undefined}
-                  >
-                    {Number(cell.date.slice(8))}
-                  </CalendarDay>
-                )}
-              </CalendarWeeks>
-            </CalendarGrid>
-          </Calendar>
-        </PopoverContent>
-      </Popover>
-    </h1>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      </PopoverTrigger>
+      <PopoverContent
+        {...attrs(styles.popup)}
+        side="top"
+        align="start"
+        sideOffset={8}
+        aria-label="カレンダー"
+      >
+        <Calendar
+          value={props.date}
+          onValueChange={(picked) => {
+            // Close now, not when the navigation it starts settles.
+            onFlush(() => setOpen(false));
+            if (typeof picked === "string" && picked !== props.date) {
+              void navigate({ to: "/$date", params: { date: picked } });
+            }
+          }}
+          month={month()}
+          onMonthChange={setMonth}
+          today={props.today}
+          max={props.today}
+          locale="en-US"
+          weekStartsOn={0}
+          weekdayFormat="short"
+          monthFormat="short"
+          showOutsideDays={false}
+        >
+          <div {...attrs(styles.nav)}>
+            <CalendarPrevious {...attrs(buttons.base, buttons.icon)} aria-label="前の月">
+              ‹
+            </CalendarPrevious>
+            <CalendarHeading {...attrs(styles.title)} />
+            <CalendarNext {...attrs(buttons.base, buttons.icon)} aria-label="次の月">
+              ›
+            </CalendarNext>
+          </div>
+          <CalendarGrid {...attrs(styles.grid)}>
+            <CalendarWeekdays>
+              {(index) => <CalendarWeekday index={index} {...attrs(styles.weekday)} />}
+            </CalendarWeekdays>
+            <CalendarWeeks>
+              {(cell) => (
+                <CalendarDay
+                  value={cell.date}
+                  {...attrs(
+                    styles.day,
+                    marked().has(cell.date) && styles.marked,
+                    marked().has(cell.date) && cell.date === props.date && styles.markedSelected,
+                  )}
+                  data-marked={marked().has(cell.date) ? "" : undefined}
+                >
+                  {Number(cell.date.slice(8))}
+                </CalendarDay>
+              )}
+            </CalendarWeeks>
+          </CalendarGrid>
+        </Calendar>
+      </PopoverContent>
+    </Popover>
   );
 }
 
 const styles = create({
-  heading: {
-    margin: 0,
-    flex: "1",
-    fontSize: 17,
-    fontWeight: 600,
-  },
-  trigger: {
-    WebkitTapHighlightColor: "transparent",
-    font: "inherit",
-    borderRadius: radii.control,
-    borderWidth: 0,
-    marginInline: -8,
-    paddingBlock: 0,
-    paddingInline: 8,
-    backgroundColor: {
-      "[data-open]": colors.line,
-      default: "transparent",
-      ":hover": colors.line,
-    },
-    color: "inherit",
-    cursor: "pointer",
-    minHeight: 40,
-  },
   popup: {
     padding: 12,
     borderColor: colors.line,
