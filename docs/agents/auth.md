@@ -1,8 +1,7 @@
 # Authentication
 
-There are no in-app accounts and no auth code in the Worker. Void's built-in
-Better Auth is not used. Cloudflare Access in front of the hostname is the
-only protection, so the Worker must not be reachable any other way.
+There are no in-app accounts and no auth code in the Worker. Cloudflare
+Access in front of the hostname is the only protection, so the Worker must not be reachable any other way.
 
 ## Cloudflare Access
 
@@ -16,7 +15,7 @@ only protection, so the Worker must not be reachable any other way.
 
 ## No other way in
 
-`cloudflare` in `void.config.ts` keeps Access the only entrance:
+`wrangler.jsonc` keeps Access the only entrance:
 
 - `workers_dev: false` — no `*.workers.dev` URL.
 - `preview_urls: false` — no per-version preview URLs.
@@ -29,21 +28,16 @@ dashboard and is not checked by any test.
 
 ## Local
 
-`vp dev` and `vp preview` run without Access and serve everything.
+`pnpm dev` and `pnpm preview` run without Access and serve everything.
 
 ## Deploying behind Access
 
-`void deploy` ends with a readiness check against `https://uuu.tkoyasak.dev`,
-which Access blocks without credentials. Pass the owner's own Access token
-(`cloudflared` comes from `mise.toml`):
+`wrangler deploy` makes no request to the hostname, so Access does not get in
+its way. No service token exists: it would be a long-lived way into the diary
+that skips login. To open the deployed app from a script, use the owner's own
+Access token (`cloudflared` comes from `mise.toml`):
 
 ```sh
 cloudflared access login https://uuu.tkoyasak.dev   # when the token (valid 7 days) has expired
-CF_ACCESS_TOKEN="$(cloudflared access token --app=https://uuu.tkoyasak.dev)" \
-CF_ACCESS_READINESS_ORIGIN=https://uuu.tkoyasak.dev \
-  pnpm exec void deploy
+cloudflared access curl https://uuu.tkoyasak.dev/
 ```
-
-No service token exists: it would be a long-lived way into the diary that
-skips login. See
-`node_modules/void/docs/integrations/cloudflare.md#cloudflare-access`.

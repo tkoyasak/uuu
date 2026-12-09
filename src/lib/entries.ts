@@ -1,7 +1,12 @@
-import { entries } from "@schema";
-import { and, asc, db, eq, gte, lte } from "void/db";
+import { env } from "cloudflare:workers";
+import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import { entries } from "../../db/schema";
 import type { SavedEntry } from "./draft";
 import { planSave } from "./save-plan";
+
+// Server-only: reached through the server functions in src/server/entries.ts.
+const db = drizzle(env.DB);
 
 export async function getEntry(date: string): Promise<SavedEntry | null> {
   const [row] = await db

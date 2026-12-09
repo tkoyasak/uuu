@@ -1,33 +1,44 @@
 {
   "name": "uuu",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "vp test",
-    "dev": "vp dev",
-    "build": "vp build",
-    "preview": "vp preview",
-    "postinstall": "void prepare"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devDependencies": {
-    "@cloudflare/oxlint-config": "^0.2.0",
-    "@void/solid": "1.12.2",
-    "typescript": "^7.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vite-plus": "1.8.0",
-    "void": "1.12.2"
-  },
   "private": true,
   "type": "module",
+  "license": "ISC",
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "oxlint src db tests",
+    "typecheck": "tsc --noEmit -p .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "deploy": "pnpm build && pnpm db:migrate && wrangler deploy",
+    "postinstall": "wrangler types"
+  },
   "dependencies": {
-    "@ark-ui/solid": "5.40.1",
-    "@internationalized/date": "3.12.4",
-    "hono": "4.13.19",
-    "solid-js": "^1.9.11",
-    "zod": "^4.6.7"
+    "@base-ui/react": "1.9.0",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.170.0",
+    "drizzle-orm": "0.45.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.2.0",
+    "@cloudflare/vite-plugin": "1.70.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "drizzle-kit": "0.31.11",
+    "jsonc-parser": "3.3.1",
+    "oxlint": "1.96.0",
+    "tsrs": "7.1.0-beta.tsrs4",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
   }
 }

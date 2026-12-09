@@ -1,6 +1,6 @@
 # uuu
 
-Personal, single-user diary web app (Void + Solid + Cloudflare D1).
+Personal, single-user diary web app (TanStack Start + React + Base UI + Cloudflare D1).
 
 ## Project docs
 
@@ -15,14 +15,7 @@ Read the relevant doc in `docs/agents/` before touching the code.
 
 ## Rules
 
-- Use pnpm through `vp`; tool versions come from `mise.toml`.
-- Solid 1.x only (Void's adapter); don't add Solid-2-only libraries.
-
-<!--injected-by-void-v1.12.2-->
-
-## Void
-
-- This project uses [Void](https://void.cloud), a full-stack Vite framework for Cloudflare Workers with file-based API routing, server-rendered pages, and typed backend services.
-- Use Void's CLI and typed APIs. Before working with Void, read the relevant Markdown docs in `node_modules/void/docs/`; start with `guide/quickstart.md` for setup and `reference/cli.md` for commands.
-
-<!--/injected-by-void-->
+- Use pnpm; tool versions come from `mise.toml`.
+- Generated, don't edit: `src/routeTree.gen.ts` (committed), `worker-configuration.d.ts` (ignored; `wrangler types`).
+- Schema changes: edit `db/schema.ts`, then `pnpm db:generate`; never hand-write or reorder files in `db/migrations/`.
+- Import `src/lib/entries.ts` (D1) only from `src/server/`.

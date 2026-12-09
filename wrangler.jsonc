@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uuu",
+  "account_id": "38035c548aec8b9f948bc536e211c678",
+  "compatibility_date": "2026-02-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  // Cloudflare Access on this hostname is the only auth: no other URL may reach the Worker (docs/agents/auth.md).
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "uuu.tkoyasak.dev", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "uuu-db",
+      "database_id": "3dee64e6-1158-459c-ab9a-c9b899cd8a8d",
+      "migrations_dir": "db/migrations"
+    }
+  ]
+}

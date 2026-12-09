@@ -37,6 +37,11 @@ body {
   height: 100%;
 }
 
+/* Base UI portals render above this stacking context. */
+.root {
+  isolation: isolate;
+}
+
 .entry {
   display: flex;
   flex-direction: column;
@@ -79,8 +84,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   background: var(--line);
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .save-button {
@@ -138,6 +148,8 @@ body {
 }
 
 .calendar-title {
+  margin: 0;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -158,6 +170,11 @@ body {
 
 .calendar-day {
   position: relative;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
   width: 40px;
   height: 40px;
   display: flex;
@@ -168,7 +185,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.calendar-day:hover {
+.calendar-day:hover:not(:disabled) {
   background: var(--line);
 }
 
@@ -181,11 +198,7 @@ body {
   background: var(--fg);
 }
 
-.calendar-day[data-outside-range] {
-  visibility: hidden;
-}
-
-.calendar-day[data-disabled] {
+.calendar-day:disabled {
   color: var(--muted);
   opacity: 0.4;
   cursor: default;
@@ -203,4 +216,50 @@ body {
 
 .calendar-day[data-selected][data-marked]::after {
   background: var(--bg);
+}
+
+.text-button {
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  min-height: 40px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 30%);
+}
+
+.dialog {
+  position: fixed;
+  top: 30%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.dialog-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.dialog-description {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

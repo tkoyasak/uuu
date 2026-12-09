@@ -1,11 +1,8 @@
-import { DatePicker, useDatePicker } from "@ark-ui/solid/date-picker";
-import { parseDate } from "@internationalized/date";
-import { useRouter } from "@void/solid";
-import { fetch } from "void/client";
-import { routeUrl } from "void/routes";
-import { createEffect, createSignal, Index, on } from "solid-js";
-import { Portal } from "solid-js/web";
-import { TIME_ZONE } from "../lib/date";
+import { Popover } from "@base-ui/react/popover";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { WEEKDAYS, formatMonth, monthGrid, monthOf, monthRange, shiftMonth } from "../lib/calendar";
+import { fetchEntryDates } from "../server/entries";
 
 interface Props {
   /** The open entry date. */
@@ -14,105 +11,112 @@ interface Props {
 }
 
 /** Top-bar button that opens a month calendar; days with an entry get a dot, future days are disabled. */
-export function CalendarPopup(props: Props) {
-  const router = useRouter();
-  const [marked, setMarked] = createSignal<ReadonlySet<string>>(new Set());
-
-  const datePicker = useDatePicker(() => ({
-    locale: "ja-JP",
-    timeZone: TIME_ZONE,
-    value: [parseDate(props.date)],
-    max: parseDate(props.today),
-    positioning: { placement: "bottom-end" },
-    onValueChange: (details) => {
-      const picked = details.value[0]?.toString();
-      if (picked && picked !== props.date) {
-        void router.visit(routeUrl("/[date]", { params: { date: picked } }));
-      }
-    },
-  }));
+export function CalendarPopup({ date, today }: Props) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(() => monthOf(date));
+  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
 
   // Load the dots for the month on screen whenever the popup is open.
-  createEffect(
-    on(
-      () => {
-        const api = datePicker();
-        return api.open ? `${api.visibleRange.start}..${api.visibleRange.end}` : null;
-      },
-      (range) => {
-        if (range === null) {
-          return;
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    let current = true;
+    void fetchEntryDates({ data: monthRange(month) })
+      .catch(() => [])
+      .then((dates) => {
+        if (current) {
+          setMarked(new Set(dates));
         }
-        const [from, to] = range.split("..");
-        fetch("/api/entry-dates", { query: { from, to } })
-          .then((result) => setMarked(new Set(result.dates)))
-          .catch(() => setMarked(new Set<string>()));
-      },
-    ),
-  );
+      });
+    return () => {
+      current = false;
+    };
+  }, [open, month]);
+
+  const pick = (picked: string) => {
+    setOpen(false);
+    if (picked !== date) {
+      void navigate({ to: "/$date", params: { date: picked } });
+    }
+  };
 
   return (
-    <DatePicker.RootProvider value={datePicker}>
-      <DatePicker.Control>
-        <DatePicker.Trigger class="icon-button" aria-label="カレンダーを開く">
-          <CalendarIcon />
-        </DatePicker.Trigger>
-      </DatePicker.Control>
-      <Portal>
-        <DatePicker.Positioner>
-          <DatePicker.Content class="calendar">
-            <DatePicker.View view="day">
-              <DatePicker.Context>
-                {(context) => (
-                  <>
-                    <DatePicker.ViewControl class="calendar-nav">
-                      <DatePicker.PrevTrigger class="icon-button" aria-label="前の月">
-                        ‹
-                      </DatePicker.PrevTrigger>
-                      <DatePicker.RangeText class="calendar-title" />
-                      <DatePicker.NextTrigger class="icon-button" aria-label="次の月">
-                        ›
-                      </DatePicker.NextTrigger>
-                    </DatePicker.ViewControl>
-                    <DatePicker.Table class="calendar-table">
-                      <DatePicker.TableHead>
-                        <DatePicker.TableRow>
-                          <Index each={context().weekDays}>
-                            {(weekDay) => (
-                              <DatePicker.TableHeader>{weekDay().narrow}</DatePicker.TableHeader>
-                            )}
-                          </Index>
-                        </DatePicker.TableRow>
-                      </DatePicker.TableHead>
-                      <DatePicker.TableBody>
-                        <Index each={context().weeks}>
-                          {(week) => (
-                            <DatePicker.TableRow>
-                              <Index each={week()}>
-                                {(day) => (
-                                  <DatePicker.TableCell value={day()}>
-                                    <DatePicker.TableCellTrigger
-                                      class="calendar-day"
-                                      data-marked={marked().has(day().toString()) ? "" : undefined}
-                                    >
-                                      {day().day}
-                                    </DatePicker.TableCellTrigger>
-                                  </DatePicker.TableCell>
-                                )}
-                              </Index>
-                            </DatePicker.TableRow>
-                          )}
-                        </Index>
-                      </DatePicker.TableBody>
-                    </DatePicker.Table>
-                  </>
-                )}
-              </DatePicker.Context>
-            </DatePicker.View>
-          </DatePicker.Content>
-        </DatePicker.Positioner>
-      </Portal>
-    </DatePicker.RootProvider>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setMonth(monthOf(date));
+        }
+        setOpen(next);
+      }}
+    >
+      <Popover.Trigger className="icon-button" aria-label="カレンダーを開く">
+        <CalendarIcon />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={8}>
+          <Popover.Popup className="calendar">
+            <div className="calendar-nav">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="前の月"
+                onClick={() => setMonth(shiftMonth(month, -1))}
+              >
+                ‹
+              </button>
+              <Popover.Title className="calendar-title">{formatMonth(month)}</Popover.Title>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="次の月"
+                disabled={month >= monthOf(today)}
+                onClick={() => setMonth(shiftMonth(month, 1))}
+              >
+                ›
+              </button>
+            </div>
+            <table className="calendar-table">
+              <thead>
+                <tr>
+                  {WEEKDAYS.map((weekday) => (
+                    <th key={weekday} scope="col">
+                      {weekday}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {monthGrid(month).map((week) => (
+                  <tr key={week.find((day) => day !== null)}>
+                    {week.map((day, index) => (
+                      <td key={day ?? `pad-${index}`}>
+                        {day !== null && (
+                          <button
+                            type="button"
+                            className="calendar-day"
+                            disabled={day > today}
+                            aria-current={day === date ? "date" : undefined}
+                            data-today={day === today ? "" : undefined}
+                            data-selected={day === date ? "" : undefined}
+                            data-marked={marked.has(day) ? "" : undefined}
+                            onClick={() => pick(day)}
+                          >
+                            {Number(day.slice(8))}
+                          </button>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 
@@ -125,8 +129,8 @@ function CalendarIcon() {
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
+      strokeWidth="2"
+      strokeLinecap="round"
     >
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M3 10h18M8 3v4M16 3v4" />
