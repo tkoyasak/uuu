@@ -37,16 +37,10 @@ export function isOpenableDate(value: string, today: string): boolean {
   return isEntryDate(value) && value <= today;
 }
 
-const displayFormat = new Intl.DateTimeFormat("ja-JP", {
-  timeZone: "UTC",
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  weekday: "short",
-});
+const weekdayFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" });
 
-/** `2026-12-08` → `2026年12月8日(火)`. */
+/** `2026-12-08` → `2026-12-08 Tue`. */
 export function formatEntryDate(value: string): string {
   const [year, month, day] = value.split("-").map(Number);
-  return displayFormat.format(new Date(Date.UTC(year, month - 1, day)));
+  return `${value} ${weekdayFormat.format(new Date(Date.UTC(year, month - 1, day)))}`;
 }

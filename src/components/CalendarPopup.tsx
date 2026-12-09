@@ -89,9 +89,9 @@ export function CalendarPopup(props: Props) {
             onMonthChange={setMonth}
             today={props.today}
             max={props.today}
-            locale="ja-JP"
+            locale="en-US"
             weekStartsOn={0}
-            weekdayFormat="narrow"
+            weekdayFormat="short"
             showOutsideDays={false}
           >
             <div {...attrs(styles.nav)}>
