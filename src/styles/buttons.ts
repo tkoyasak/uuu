@@ -1,5 +1,5 @@
 import { create } from "@stylexjs/stylex";
-import { colors, radii } from "../styles/tokens.stylex";
+import { colors, radii } from "./tokens.stylex";
 
 export const buttons = create({
   base: {

@@ -15,10 +15,10 @@ import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
 import type { SavedEntry } from "../lib/draft";
-import { attrs, create } from "@stylexjs/stylex";
-import { buttons } from "../components/buttons";
+import { attrs } from "@stylexjs/stylex";
+import { entryStyles } from "../styles/entry";
+import { buttons } from "../styles/buttons";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
-import { colors, radii, shadows } from "../styles/tokens.stylex";
 
 export const Route = createFileRoute("/$date")({
   loader: ({ params }) => loadEntryPage({ data: params.date }),
@@ -110,14 +110,14 @@ function Editor(props: EditorProps) {
 
   return (
     <form
-      {...attrs(styles.entry)}
+      {...attrs(entryStyles.entry)}
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <header {...attrs(styles.topbar)}>
-        <h1 {...attrs(styles.date)}>{formatEntryDate(props.date)}</h1>
+      <header {...attrs(entryStyles.topbar)}>
+        <h1 {...attrs(entryStyles.date)}>{formatEntryDate(props.date)}</h1>
         <CalendarPopup date={props.date} today={props.today} />
         <Button
           type="submit"
@@ -130,12 +130,12 @@ function Editor(props: EditorProps) {
         </Button>
       </header>
       <Show when={saveError() !== null}>
-        <p {...attrs(styles.error)} role="alert">
+        <p {...attrs(entryStyles.error)} role="alert">
           保存できませんでした: {saveError()}
         </p>
       </Show>
       <Textarea
-        {...attrs(styles.body)}
+        {...attrs(entryStyles.body)}
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
@@ -148,13 +148,15 @@ function Editor(props: EditorProps) {
       />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
-        <AlertDialogBackdrop {...attrs(styles.backdrop)} />
-        <AlertDialogContent {...attrs(styles.dialog)}>
-          <AlertDialogTitle {...attrs(styles.dialogTitle)}>書きかけがあります</AlertDialogTitle>
-          <AlertDialogDescription {...attrs(styles.dialogDescription)}>
+        <AlertDialogBackdrop {...attrs(entryStyles.backdrop)} />
+        <AlertDialogContent {...attrs(entryStyles.dialog)}>
+          <AlertDialogTitle {...attrs(entryStyles.dialogTitle)}>
+            書きかけがあります
+          </AlertDialogTitle>
+          <AlertDialogDescription {...attrs(entryStyles.dialogDescription)}>
             保存していない書きかけを復元しますか？
           </AlertDialogDescription>
-          <div {...attrs(styles.dialogActions)}>
+          <div {...attrs(entryStyles.dialogActions)}>
             <AlertDialogClose {...attrs(buttons.text)} value="discard">
               破棄
             </AlertDialogClose>
@@ -167,96 +169,3 @@ function Editor(props: EditorProps) {
     </form>
   );
 }
-
-const styles = create({
-  entry: {
-    display: "flex",
-    flexDirection: "column",
-    height: "100dvh",
-  },
-  topbar: {
-    position: "sticky",
-    top: 0,
-    zIndex: 1,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    paddingTop: "calc(env(safe-area-inset-top) + 8px)",
-    paddingRight: "calc(env(safe-area-inset-right) + 12px)",
-    paddingBottom: 8,
-    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
-    backgroundColor: colors.bg,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: colors.line,
-  },
-  date: {
-    flex: 1,
-    margin: 0,
-    fontSize: 17,
-    fontWeight: 600,
-  },
-  error: {
-    margin: 0,
-    paddingBlock: 8,
-    paddingInline: 16,
-    color: colors.accent,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: colors.line,
-  },
-  body: {
-    flex: 1,
-    width: "100%",
-    margin: 0,
-    paddingTop: 16,
-    paddingRight: "calc(env(safe-area-inset-right) + 16px)",
-    paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
-    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
-    font: "inherit",
-    fontSize: "max(16px, 1rem)",
-    color: "inherit",
-    backgroundColor: "transparent",
-    borderStyle: "none",
-    outline: "none",
-    resize: "none",
-    "::placeholder": {
-      color: colors.muted,
-    },
-  },
-  backdrop: {
-    position: "fixed",
-    inset: 0,
-    backgroundColor: "rgb(0 0 0 / 30%)",
-  },
-  dialog: {
-    position: "fixed",
-    top: "30%",
-    left: "50%",
-    translate: "-50% -50%",
-    width: "min(360px, calc(100vw - 32px))",
-    padding: 20,
-    color: colors.fg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.line,
-    borderRadius: radii.card,
-    boxShadow: shadows.popup,
-  },
-  dialogTitle: {
-    marginTop: 0,
-    marginBottom: 4,
-    fontSize: 17,
-  },
-  dialogDescription: {
-    marginTop: 0,
-    marginBottom: 16,
-    color: colors.muted,
-  },
-  dialogActions: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 8,
-  },
-});
