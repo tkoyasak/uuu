@@ -17,7 +17,10 @@ export default defineConfig({
     extends: [cloudflareLint],
     env: cloudflareLint.env,
     ignorePatterns: [...cloudflareLint.ignorePatterns, "src/routeTree.gen.ts", ".cloudflare/**"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "@stylexjs", specifier: "@stylexjs/eslint-plugin" },
+    ],
     rules: {
       // The shared config assumes React; its rules misread Solid's JSX (class, kebab-case SVG attributes).
       ...Object.fromEntries(
@@ -26,6 +29,10 @@ export default defineConfig({
           .map((rule) => [rule, "off"]),
       ),
       "vite-plus/prefer-vite-plus-imports": "error",
+      "@stylexjs/valid-styles": "error",
+      "@stylexjs/no-unused": "error",
+      "@stylexjs/valid-shorthands": "warn",
+      "@stylexjs/sort-keys": "warn",
     },
     overrides: [
       {

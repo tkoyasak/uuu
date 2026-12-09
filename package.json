@@ -32,6 +32,7 @@
     "@cloudflare/oxlint-config": "0.2.0",
     "@cloudflare/vite-plugin": "2.0.0-rc.8",
     "@solidjs/vite-plugin": "3.0.1",
+    "@stylexjs/eslint-plugin": "0.19.2",
     "@stylexjs/unplugin": "0.19.2",
     "@types/node": "26.6.11",
     "betterleaks": "aqua:betterleaks/betterleaks@1.10.1",

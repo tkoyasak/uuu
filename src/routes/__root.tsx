@@ -44,7 +44,7 @@ function RootDocument(props: { children: JSX.Element }) {
 
 const styles = create({
   html: {
-    color: colors.fg,
     backgroundColor: colors.bg,
+    color: colors.fg,
   },
 });
