@@ -33,6 +33,7 @@ export default defineConfig({
       "@stylexjs/no-unused": "error",
       "@stylexjs/valid-shorthands": "warn",
       "@stylexjs/sort-keys": "warn",
+      "@stylexjs/enforce-extension": "error",
     },
     overrides: [
       {

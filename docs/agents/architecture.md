@@ -10,7 +10,7 @@
   (`@stylexjs/stylex`, compiled by `@stylexjs/unplugin`). Each component
   spreads `attrs(...)` from a `create()` block in the same file, keyed on
   ui-sdk's `data-*` state attributes; shared button styles live in
-  `src/styles/buttons.stylex.ts`. Tokens (colors, radii, shadow) and dark mode are
+  `src/styles/buttons.ts`. Tokens (colors, radii, shadow) and dark mode are
   `defineVars` in `src/styles/tokens.stylex.ts`. `src/styles/global.css` holds only the
   `@layer ui-sdk` declaration and global resets. In dev, `DevStyleXInject` (`src/components/DevStyleXInject.tsx`, rendered in the root `<head>`) links `/virtual:stylex.css` and imports the StyleX HMR runtime; the build appends
   the generated CSS to `global.css`.
@@ -53,7 +53,8 @@
   through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
   (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
   off; `@stylexjs/eslint-plugin` loaded as an oxlint JS plugin with
-  `valid-styles`, `no-unused`, `valid-shorthands` and `sort-keys`) and the
+  `valid-styles`, `no-unused`, `valid-shorthands`, `sort-keys` and
+  `enforce-extension`) and the
   staged-file rule live in `vite.config.ts`. `pnpm check`
   (`vp check`) runs format, lint and type checks.
 - Pre-commit: `.vite-hooks/pre-commit` runs
