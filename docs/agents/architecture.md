@@ -48,8 +48,12 @@
   (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
   off) and the staged-file rule live in `vite.config.ts`. `pnpm check`
   (`vp check`) runs format, lint and type checks.
-- Pre-commit: `.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on
-  staged files). `vp config` installs the hook on `pnpm install` (`prepare`).
+- Pre-commit: `.vite-hooks/pre-commit` runs
+  [Betterleaks](https://github.com/betterleaks/betterleaks) on the staged diff
+  (`betterleaks git --pre-commit --staged`; a finding blocks the commit), then
+  `vp staged` (`vp check --fix` on staged files). Betterleaks is a devDependency
+  installed from aqua (`aqua:betterleaks/betterleaks`). `vp config` installs
+  the hook on `pnpm install` (`prepare`).
 - `.cloudflare/` is cf's ignored working directory: `types/index.d.ts` (the
   `Env` types, inferred from `cloudflare.config.ts` by `cf workers types` on
   `postinstall`), `state/` (local resources) and `output/` (build output).
