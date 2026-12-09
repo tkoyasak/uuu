@@ -1,1 +1,2 @@
+pnpm exec betterleaks git --pre-commit --staged --redact --verbose --no-banner
 vp staged
