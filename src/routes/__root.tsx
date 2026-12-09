@@ -1,12 +1,10 @@
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import { HeadContent, Scripts, createRootRoute } from "@tanstack/solid-router";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML spells it utf-8.
-      { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#24222b" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -24,14 +22,16 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 });
 
-function RootDocument({ children }: { children: ReactNode }) {
+function RootDocument(props: { children: JSX.Element }) {
   return (
     <html lang="ja">
       <head>
+        {/* In the shell, not head(): the client ignores a charset meta. */}
+        <meta charset="utf-8" />
         <HeadContent />
       </head>
       <body>
-        {children}
+        {props.children}
         <Scripts />
       </body>
     </html>

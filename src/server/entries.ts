@@ -1,5 +1,5 @@
-import { redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { redirect } from "@tanstack/solid-router";
+import { createServerFn } from "@tanstack/solid-start";
 import { isOpenableDate, todayIn } from "../lib/date";
 import { getEntry, listEntryDates, saveEntry } from "../lib/entries";
 import { entryDatesInput, entryPageInput, saveEntryInput } from "../lib/schemas";

@@ -1,8 +1,10 @@
 # Architecture
 
-- **Framework**: [TanStack Start](https://tanstack.com/start) (React),
-  scaffolded with `pnpx @tanstack/cli create --blank --deployment cloudflare`.
-- **UI**: React 19 with [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/react` +
+- **Framework**: [TanStack Start](https://tanstack.com/start) for Solid
+  (`@tanstack/solid-start` 2.x), configured as in TanStack's
+  `examples/solid/start-basic-cloudflare`: `@solidjs/vite-plugin` with
+  `ssr: true`, `jsxImportSource: "@solidjs/web"`.
+- **UI**: Solid 2 with [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/solid` +
   `@ui-sdk/core`, beta) for interactive parts (calendar, popover, alert
   dialog, button, textarea). Unstyled: plain CSS in `src/styles.css`, styled
   by class and ui-sdk's `data-*` state attributes; no Tailwind.
@@ -43,9 +45,9 @@
 - [Vite+](https://viteplus.dev) (`vite-plus`, the `vp` CLI) runs dev, build,
   test, format and lint; `vite` is aliased to `@voidzero-dev/vite-plus-core`
   through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
-  (oxlint with `@cloudflare/oxlint-config`, type-aware) and the staged-file
-  rule live in `vite.config.ts`. `pnpm check` (`vp check`) runs format, lint
-  and type checks.
+  (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
+  off) and the staged-file rule live in `vite.config.ts`. `pnpm check`
+  (`vp check`) runs format, lint and type checks.
 - Pre-commit: `.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on
   staged files). `vp config` installs the hook on `pnpm install` (`prepare`).
 - `.cloudflare/` is cf's ignored working directory: `types/index.d.ts` (the
