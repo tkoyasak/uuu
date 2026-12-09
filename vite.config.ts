@@ -5,7 +5,6 @@ import stylex from "@stylexjs/unplugin/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import viteSolid from "@solidjs/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
-import type { Plugin } from "vite-plus";
 
 export default defineConfig({
   staged: {
@@ -45,12 +44,13 @@ export default defineConfig({
       optimizeDeps: { include: ["@solidjs/web"] },
     },
   },
-  plugins: lazyPlugins(() => [
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- @stylexjs/unplugin types every plugin as any.
-    stylex() as Plugin,
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
-    tanstackStart(),
-    precompile.vite({ prune: false }),
-    viteSolid({ ssr: true }),
-  ]),
+  plugins: [
+    stylex(),
+    lazyPlugins(() => [
+      cloudflare({ viteEnvironment: { name: "ssr" } }),
+      tanstackStart(),
+      precompile.vite({ prune: false }),
+      viteSolid({ ssr: true }),
+    ]),
+  ],
 });
