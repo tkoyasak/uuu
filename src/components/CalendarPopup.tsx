@@ -68,9 +68,7 @@ export function CalendarPopup(props: Props) {
           setOpen(next);
         }}
       >
-        <PopoverTrigger {...attrs(styles.trigger)} aria-label="カレンダーを開く">
-          {formatEntryDate(props.date)}
-        </PopoverTrigger>
+        <PopoverTrigger {...attrs(styles.trigger)}>{formatEntryDate(props.date)}</PopoverTrigger>
         <PopoverContent
           {...attrs(styles.popup)}
           side="bottom"
