@@ -16,7 +16,7 @@ import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../server/entries";
 import { colors, radii, shadows } from "../styles/tokens.stylex";
-import { buttons } from "../styles/buttons";
+import { buttons } from "../styles/buttons.stylex";
 
 interface Props {
   /** The open entry date. */

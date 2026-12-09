@@ -16,7 +16,7 @@ import { formatEntryDate } from "../lib/date";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
 import type { SavedEntry } from "../lib/draft";
 import { attrs, create } from "@stylexjs/stylex";
-import { buttons } from "../styles/buttons";
+import { buttons } from "../styles/buttons.stylex";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
 import { colors, radii, shadows } from "../styles/tokens.stylex";
 
