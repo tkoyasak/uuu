@@ -17,6 +17,9 @@ import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/dr
 import type { SavedEntry } from "../lib/draft";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
 
+const saveButton =
+  "inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-control border border-transparent bg-fg px-4 font-semibold text-bg [-webkit-tap-highlight-color:transparent] disabled:cursor-progress disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-60";
+
 export const Route = createFileRoute("/$date")({
   loader: ({ params }) => loadEntryPage({ data: params.date }),
   head: ({ loaderData }) => ({
@@ -107,18 +110,18 @@ function Editor(props: EditorProps) {
 
   return (
     <form
-      class="entry"
+      class="flex h-dvh flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <header class="topbar">
-        <h1 class="topbar-date">{formatEntryDate(props.date)}</h1>
+      <header class="sticky top-0 z-1 flex items-center gap-2 border-b border-line bg-bg pt-[calc(env(safe-area-inset-top)+8px)] pr-[calc(env(safe-area-inset-right)+12px)] pb-2 pl-[calc(env(safe-area-inset-left)+16px)]">
+        <h1 class="flex-1 text-[17px] font-semibold">{formatEntryDate(props.date)}</h1>
         <CalendarPopup date={props.date} today={props.today} />
         <Button
           type="submit"
-          class="save-button"
+          class={saveButton}
           disabled={!hydrated() || status() === "saving"}
           // aria-disabled only once hydrated: the server render needs the native attribute.
           focusableWhenDisabled={hydrated()}
@@ -127,12 +130,13 @@ function Editor(props: EditorProps) {
         </Button>
       </header>
       <Show when={saveError() !== null}>
-        <p class="error" role="alert">
+        <p class="border-b border-line px-4 py-2 text-accent" role="alert">
           保存できませんでした: {saveError()}
         </p>
       </Show>
       <Textarea
-        class="body"
+        // 16px+ keeps iOS Safari from zooming in on focus.
+        class="w-full flex-1 resize-none bg-transparent pt-4 pr-[calc(env(safe-area-inset-right)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)] pl-[calc(env(safe-area-inset-left)+16px)] text-[length:max(16px,1rem)] outline-none placeholder:text-muted"
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
@@ -145,17 +149,17 @@ function Editor(props: EditorProps) {
       />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
-        <AlertDialogBackdrop class="dialog-backdrop" />
-        <AlertDialogContent class="dialog">
-          <AlertDialogTitle class="dialog-title">書きかけがあります</AlertDialogTitle>
-          <AlertDialogDescription class="dialog-description">
+        <AlertDialogBackdrop class="fixed inset-0 bg-black/30" />
+        <AlertDialogContent class="fixed top-[30%] left-1/2 w-[min(360px,calc(100vw-32px))] -translate-1/2 rounded-card border border-line bg-surface p-5 shadow-popup">
+          <AlertDialogTitle class="mb-1 text-[17px] font-bold">書きかけがあります</AlertDialogTitle>
+          <AlertDialogDescription class="mb-4 text-muted">
             保存していない書きかけを復元しますか？
           </AlertDialogDescription>
-          <div class="dialog-actions">
-            <AlertDialogClose class="text-button" value="discard">
+          <div class="flex justify-end gap-2">
+            <AlertDialogClose class="min-h-10 cursor-pointer rounded-control px-4" value="discard">
               破棄
             </AlertDialogClose>
-            <AlertDialogClose class="save-button" value="restore">
+            <AlertDialogClose class={saveButton} value="restore">
               復元
             </AlertDialogClose>
           </div>

@@ -1,266 +1,45 @@
-:root {
-  --bg: #faf8f4;
-  --fg: #24222b;
-  --muted: #8a8580;
-  --line: #e4dfd6;
-  --accent: #b5543a;
-  --surface: #ffffff;
-  --radius: 10px;
+@layer ui-sdk;
 
-  color-scheme: light dark;
-  font:
-    17px/1.7 system-ui,
-    -apple-system,
-    "Hiragino Sans",
-    sans-serif;
-  color: var(--fg);
-  background: var(--bg);
-  -webkit-text-size-adjust: 100%;
+@import "tailwindcss";
 
-  @media (prefers-color-scheme: dark) {
-    --bg: #1b1a20;
-    --fg: #ece8df;
-    --muted: #8d8893;
-    --line: #34313b;
-    --accent: #e08a6e;
-    --surface: #24222b;
+@theme {
+  /* The root font is 17px, so the default 0.25rem step would land off the 4px grid. */
+  --spacing: 4px;
+  --color-bg: #faf8f4;
+  --color-fg: #24222b;
+  --color-muted: #8a8580;
+  --color-line: #e4dfd6;
+  --color-accent: #b5543a;
+  --color-surface: #ffffff;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --shadow-popup: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    font:
+      17px/1.7 system-ui,
+      -apple-system,
+      "Hiragino Sans",
+      sans-serif;
+    color: var(--color-fg);
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+
+    @media (prefers-color-scheme: dark) {
+      --color-bg: #1b1a20;
+      --color-fg: #ece8df;
+      --color-muted: #8d8893;
+      --color-line: #34313b;
+      --color-accent: #e08a6e;
+      --color-surface: #24222b;
+    }
   }
-}
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  height: 100%;
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 8px
-    calc(env(safe-area-inset-left) + 16px);
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-date {
-  flex: 1;
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.icon-button,
-.save-button {
-  font: inherit;
-  color: var(--fg);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  min-width: 40px;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.icon-button:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--line);
-}
-
-.icon-button:disabled,
-.icon-button[aria-disabled="true"] {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.save-button {
-  padding: 0 16px;
-  color: var(--bg);
-  background: var(--fg);
-  font-weight: 600;
-}
-
-.save-button:disabled,
-.save-button[aria-disabled="true"] {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.error {
-  margin: 0;
-  padding: 8px 16px;
-  color: var(--accent);
-  border-bottom: 1px solid var(--line);
-}
-
-.body {
-  flex: 1;
-  width: 100%;
-  margin: 0;
-  padding: 16px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px)
-    calc(env(safe-area-inset-left) + 16px);
-  font: inherit;
-  /* 16px+ keeps iOS Safari from zooming in on focus. */
-  font-size: max(16px, 1rem);
-  color: inherit;
-  background: transparent;
-  border: 0;
-  outline: none;
-  resize: none;
-}
-
-.body::placeholder {
-  color: var(--muted);
-}
-
-.calendar {
-  padding: 12px;
-  color: var(--fg);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
-}
-
-.calendar[data-presentation="sheet"] {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
-  border-radius: 14px 14px 0 0;
-}
-
-.calendar-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.calendar-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.calendar-grid {
-  margin-inline: auto;
-  border-collapse: separate;
-  border-spacing: 2px;
-}
-
-.calendar-grid th {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.calendar-day {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  text-align: center;
-  border-radius: 50%;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-
-.calendar-day:hover:not([data-disabled]) {
-  background: var(--line);
-}
-
-.calendar-day:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: -2px;
-}
-
-.calendar-day[data-today] {
-  font-weight: 700;
-}
-
-.calendar-day[data-selected] {
-  color: var(--bg);
-  background: var(--fg);
-}
-
-.calendar-day[data-disabled] {
-  color: var(--muted);
-  opacity: 0.4;
-  cursor: default;
-}
-
-.calendar-day[data-marked]::after {
-  content: "";
-  position: absolute;
-  bottom: 5px;
-  left: 50%;
-  translate: -50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.calendar-day[data-selected][data-marked]::after {
-  background: var(--bg);
-}
-
-.text-button {
-  font: inherit;
-  color: var(--fg);
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
-  min-height: 40px;
-  padding: 0 16px;
-  cursor: pointer;
-}
-
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(0 0 0 / 30%);
-}
-
-.dialog {
-  position: fixed;
-  top: 30%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(360px, calc(100vw - 32px));
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
-}
-
-.dialog-title {
-  margin: 0 0 4px;
-  font-size: 17px;
-}
-
-.dialog-description {
-  margin: 0 0 16px;
-  color: var(--muted);
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  html,
+  body {
+    height: 100%;
+  }
 }
