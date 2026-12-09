@@ -10,8 +10,7 @@ export default defineConfig({
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
     // After the router plugin (it splits route modules) and before react() (it rewrites them).
-    // prune: false — pruning can't follow the cloudflare:workers import or validators handed to
-    // createServerFn().validator, so it only warns; building whole costs ~8 KB of the server bundle.
+    // Pruning can't follow cloudflare:workers or createServerFn().validator; it would only warn.
     precompile.vite({ prune: false }),
     viteReact(),
   ],
