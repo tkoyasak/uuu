@@ -3,7 +3,11 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import viteSolid from "@solidjs/vite-plugin";
+import reylo from "reylo/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
+
+// tsrs runs content mappers (reylo's .sql imports) only with this; oxlint gives it no flag.
+process.env.TSRS_LINT_RUN_EXTERNAL_CODE = "1";
 
 export default defineConfig({
   staged: {
@@ -39,6 +43,7 @@ export default defineConfig({
   // @ui-sdk/solid must share the app's copy of the core, or its components throw in dev.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
   plugins: lazyPlugins(() => [
+    reylo(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
     precompile.vite({ prune: false }),

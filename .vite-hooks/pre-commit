@@ -1,2 +1,3 @@
 pnpm exec betterleaks git --pre-commit --staged --redact --verbose --no-banner
 vp staged
+pnpm exec reylo analyze db/queries > /dev/null

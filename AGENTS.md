@@ -19,7 +19,8 @@ Read the relevant doc in `docs/agents/` before touching the code.
 - Toolchain is Vite+ (`vp`): format, lint and staged rules live in `vite.config.ts`, not in oxlint/oxfmt config files. Run `pnpm check` before committing; the pre-commit hook runs `vp staged`.
 - Cloudflare CLI is `cf` (`pnpm exec cf`), not wrangler; config is `cloudflare.config.ts`.
 - Generated, don't edit: `src/routeTree.gen.ts` (committed), `.cloudflare/` (ignored; `cf workers types`, local state, build output).
-- Schema changes: edit `db/schema.ts`, then `pnpm db:generate`; never hand-write or reorder files in `db/migrations/`.
+- Schema changes: edit `db/schema.sql`, then `pnpm db:new <name>` and `pnpm db:dev`; never reorder files in `db/migrations/` or edit one listed in `db/reylo.lock`.
+- Queries are `.sql` files in `db/queries/`, imported only from `src/lib/entries.ts`; read https://reylo.dev/docs/sqlite before writing one.
 - Import `src/lib/entries.ts` (D1) only from `src/server/`.
 - Solid 2 is not 1.x: read `node_modules/solid-js/CHEATSHEET.md` before writing Solid code.
 - Before using ui-sdk, read `node_modules/@ui-sdk/solid/docs/llms.txt`; to build a new component, also search `node_modules/@ui-sdk/solid/docs/core.md` by heading and read `rendering.md` next to it.
