@@ -1,8 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/solid-router";
-import { attrs } from "@stylexjs/stylex";
-import { rootStyles } from "../styles/root";
-import appCss from "../assets/global.css?url";
+import { attrs, create } from "@stylexjs/stylex";
+import appCss from "../styles/global.css?url";
+import { colors } from "../styles/tokens.stylex";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -29,7 +29,7 @@ export const Route = createRootRoute({
 
 function RootDocument(props: { children: JSX.Element }) {
   return (
-    <html lang="ja" {...attrs(rootStyles.html)}>
+    <html lang="ja" {...attrs(styles.html)}>
       <head>
         {/* In the shell, not head(): the client ignores a charset meta. */}
         <meta charset="utf-8" />
@@ -42,3 +42,10 @@ function RootDocument(props: { children: JSX.Element }) {
     </html>
   );
 }
+
+const styles = create({
+  html: {
+    color: colors.fg,
+    backgroundColor: colors.bg,
+  },
+});
