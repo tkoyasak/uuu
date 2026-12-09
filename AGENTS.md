@@ -16,6 +16,7 @@ Read the relevant doc in `docs/agents/` before touching the code.
 ## Rules
 
 - Use pnpm; tool versions come from `mise.toml`.
-- Generated, don't edit: `src/routeTree.gen.ts` (committed), `worker-configuration.d.ts` (ignored; `wrangler types`).
+- Cloudflare CLI is `cf` (`pnpm exec cf`), not wrangler; config is `cloudflare.config.ts`.
+- Generated, don't edit: `src/routeTree.gen.ts` (committed), `.cloudflare/` (ignored; `cf workers types`, local state, build output).
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`; never hand-write or reorder files in `db/migrations/`.
 - Import `src/lib/entries.ts` (D1) only from `src/server/`.

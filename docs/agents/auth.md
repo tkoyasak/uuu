@@ -15,11 +15,11 @@ Access in front of the hostname is the only protection, so the Worker must not b
 
 ## No other way in
 
-`wrangler.jsonc` keeps Access the only entrance:
+`worker` in `cloudflare.config.ts` keeps Access the only entrance:
 
-- `workers_dev: false` — no `*.workers.dev` URL.
-- `preview_urls: false` — no per-version preview URLs.
-- `routes` holds exactly one Custom Domain, `uuu.tkoyasak.dev`.
+- `workersDev: false` — no `*.workers.dev` URL.
+- `previewUrls: false` — no per-version preview URLs.
+- `domains` holds exactly one Custom Domain, `uuu.tkoyasak.dev`.
 
 Adding a route or domain, turning either URL back on, or narrowing the Access
 application's path exposes the diary without login. `tests/entrance.test.ts`
@@ -32,12 +32,11 @@ dashboard and is not checked by any test.
 
 ## Deploying behind Access
 
-`wrangler deploy` makes no request to the hostname, so Access does not get in
-its way. No service token exists: it would be a long-lived way into the diary
-that skips login. To open the deployed app from a script, use the owner's own
-Access token (`cloudflared` comes from `mise.toml`):
+`cf deploy` makes no request to the hostname, so Access does not get in its
+way. No service token exists: it would be a long-lived way into the diary that
+skips login. To reach the deployed app from a script, use the owner's own
+Access login (cf manages `cloudflared` itself):
 
 ```sh
-cloudflared access login https://uuu.tkoyasak.dev   # when the token (valid 7 days) has expired
-cloudflared access curl https://uuu.tkoyasak.dev/
+pnpm exec cf access curl https://uuu.tkoyasak.dev/
 ```

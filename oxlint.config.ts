@@ -4,7 +4,7 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  ignorePatterns: [...cloudflare.ignorePatterns, "src/routeTree.gen.ts", "worker-configuration.d.ts"],
+  ignorePatterns: [...cloudflare.ignorePatterns, "src/routeTree.gen.ts", ".cloudflare/**"],
   overrides: [
     {
       // TanStack Router redirects by throwing `redirect()`, which is not an Error.
