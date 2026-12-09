@@ -1,7 +1,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button } from "@base-ui/react/button";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
@@ -16,6 +16,17 @@ export const Route = createFileRoute("/$date")({
   }),
   component: EntryPage,
 });
+
+const subscribeNever = () => () => {};
+
+/** False in the server render and during hydration, true once React runs on the client. */
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
 
 function EntryPage() {
   const page = Route.useLoaderData();
@@ -33,6 +44,8 @@ type Status = "idle" | "saving" | "saved";
 
 function Editor({ date, today, entry }: EditorProps) {
   const router = useRouter();
+  // Before hydration a click would submit the form natively, as a GET with the body in the URL.
+  const hydrated = useHydrated();
   const [body, setBody] = useState(entry?.body ?? "");
   const [status, setStatus] = useState<Status>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -78,7 +91,7 @@ function Editor({ date, today, entry }: EditorProps) {
       <header className="topbar">
         <h1 className="topbar-date">{formatEntryDate(date)}</h1>
         <CalendarPopup date={date} today={today} />
-        <Button type="submit" className="save-button" disabled={status === "saving"}>
+        <Button type="submit" className="save-button" disabled={!hydrated || status === "saving"}>
           {status === "saving" ? "保存中…" : status === "saved" ? "保存しました" : "保存"}
         </Button>
       </header>

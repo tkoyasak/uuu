@@ -16,6 +16,8 @@ Mobile-first (iPhone Safari / home-screen web app), also used on a Mac browser.
   Markdown rendering, no preview.
 - Opening a date with no entry shows an empty textarea; saving creates it.
 - Save is explicit (button → `saveEntryBody` server function). No autosave.
+- The save button stays disabled until hydration: before it, a click would
+  submit the form natively as a GET, putting the body in the URL.
 
 ## Draft
 
