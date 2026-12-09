@@ -14,6 +14,10 @@ describe("parseDraft", () => {
     expect(parseDraft("{")).toBeNull();
     expect(parseDraft('{"body":1}')).toBeNull();
   });
+
+  it("drops a draft whose savedAt isn't an ISO timestamp, since restore compares it as text", () => {
+    expect(parseDraft('{"body":"a","savedAt":"yesterday"}')).toBeNull();
+  });
 });
 
 describe("shouldOfferRestore", () => {

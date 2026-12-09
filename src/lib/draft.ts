@@ -15,7 +15,11 @@ export interface SavedEntry {
 
 const draftKey = (date: string) => `uuu:draft:${date}`;
 
-const storedDraft = type("string.json.parse").to({ body: "string", savedAt: "string" });
+const storedDraft = type("string.json.parse").to({
+  body: "string",
+  // Compared with updatedAt as text, which only orders ISO timestamps correctly.
+  savedAt: "string.date.iso",
+});
 
 export function parseDraft(raw: string | null): Draft | null {
   if (raw === null) {

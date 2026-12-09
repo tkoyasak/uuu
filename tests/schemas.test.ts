@@ -17,4 +17,8 @@ describe("saveEntryInput", () => {
     expect(saveEntryInput.allows({ date: "2026-12-08", body: "a".repeat(200_000) })).toBe(true);
     expect(saveEntryInput.allows({ date: "2026-12-08", body: "a".repeat(200_001) })).toBe(false);
   });
+
+  it("rejects a malformed date before the handler runs", () => {
+    expect(saveEntryInput.allows({ date: "2026-12-8", body: "a" })).toBe(false);
+  });
 });
