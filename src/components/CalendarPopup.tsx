@@ -92,6 +92,7 @@ export function CalendarPopup(props: Props) {
             locale="en-US"
             weekStartsOn={0}
             weekdayFormat="short"
+            monthFormat="short"
             showOutsideDays={false}
           >
             <div {...attrs(styles.nav)}>
