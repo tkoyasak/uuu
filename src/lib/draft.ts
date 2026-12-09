@@ -15,17 +15,16 @@ export interface SavedEntry {
 
 const draftKey = (date: string) => `uuu:draft:${date}`;
 
-const draftSchema = type({ body: "string", savedAt: "string" });
+const storedDraft = type("string.json.parse").to({ body: "string", savedAt: "string" });
 
 export function parseDraft(raw: string | null): Draft | null {
   if (raw === null) {
     return null;
   }
   try {
-    const data: unknown = JSON.parse(raw);
-    return draftSchema.allows(data) ? data : null;
+    return storedDraft.assert(raw);
   } catch {
-    // Corrupt drafts are dropped.
+    // Corrupt drafts (bad JSON or the wrong shape) are dropped.
     return null;
   }
 }
