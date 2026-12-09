@@ -6,7 +6,7 @@ export default defineConfig({
     name: "uuu",
     compatibilityDate: "2026-02-24",
     compatibilityFlags: ["nodejs_compat"],
-    entrypoint: "@tanstack/react-start/server-entry",
+    entrypoint: "@tanstack/solid-start/server-entry",
     // Cloudflare Access on this hostname is the only auth: no other URL may reach the Worker (docs/agents/auth.md).
     workersDev: false,
     previewUrls: false,

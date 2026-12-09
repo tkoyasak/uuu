@@ -6,12 +6,11 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
   createAlertDialogController,
-} from "@ui-sdk/react/alert-dialog";
-import { Button } from "@ui-sdk/react/button";
-import { Textarea } from "@ui-sdk/react/textarea";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { FormEvent } from "react";
+} from "@ui-sdk/solid/alert-dialog";
+import { Button } from "@ui-sdk/solid/button";
+import { Textarea } from "@ui-sdk/solid/textarea";
+import { createFileRoute, useRouter } from "@tanstack/solid-router";
+import { Show, createEffect, createSignal, onSettled, untrack } from "solid-js";
 import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
@@ -26,49 +25,45 @@ export const Route = createFileRoute("/$date")({
   component: EntryPage,
 });
 
-const subscribeNever = () => () => {};
-
-/** False in the server render and during hydration, true once React runs on the client. */
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
-}
-
 function EntryPage() {
   const page = Route.useLoaderData();
-  // Remount per date so the text, status and draft belong to exactly one entry date.
-  return <Editor key={page.date} {...page} />;
+  // Recreate per date so the text, status and draft belong to exactly one entry date.
+  return (
+    <Show when={page().date} keyed>
+      {(date) => {
+        // The entry as opened: later loader refreshes (after a save) must not re-offer the draft.
+        const opened = untrack(() => page().entry);
+        return <Editor date={date} today={page().today} opened={opened} />;
+      }}
+    </Show>
+  );
 }
 
 interface EditorProps {
   date: string;
   today: string;
-  entry: SavedEntry | null;
+  opened: SavedEntry | null;
 }
 
 type Status = "idle" | "saving" | "saved";
 
-function Editor({ date, today, entry }: EditorProps) {
+function Editor(props: EditorProps) {
   const router = useRouter();
   // Before hydration a click would submit the form natively, as a GET with the body in the URL.
-  const hydrated = useHydrated();
-  const [body, setBody] = useState(entry?.body ?? "");
-  const [status, setStatus] = useState<Status>("idle");
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [restoreDialog] = useState(() => createAlertDialogController());
-  // The entry as opened: later loader refreshes (after a save) must not re-offer the draft.
-  const openedEntry = useRef(entry);
+  const [hydrated, setHydrated] = createSignal(false);
+  const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
+  const [status, setStatus] = createSignal<Status>("idle");
+  const [saveError, setSaveError] = createSignal<string | null>(null);
+  const restoreDialog = createAlertDialogController();
 
-  useEffect(() => {
+  onSettled(() => {
+    setHydrated(true);
+    const { date, opened } = props;
     const draft = readDraft(date);
-    if (!shouldOfferRestore(draft, openedEntry.current)) {
+    if (!shouldOfferRestore(draft, opened)) {
       clearDraft(date);
       return;
     }
-    // Aborted on cleanup, so StrictMode's second mount doesn't queue the question twice.
     const asking = new AbortController();
     void restoreDialog.open({ signal: asking.signal }).then((result) => {
       if (result.returnValue === "restore") {
@@ -78,25 +73,28 @@ function Editor({ date, today, entry }: EditorProps) {
       }
     });
     return () => asking.abort();
-  }, [date, restoreDialog]);
+  });
 
-  useEffect(() => {
-    if (status !== "saved") {
+  createEffect(
+    () => status(),
+    (current) => {
+      if (current !== "saved") {
+        return;
+      }
+      const timer = setTimeout(() => setStatus("idle"), 2000);
+      return () => clearTimeout(timer);
+    },
+  );
+
+  const save = async () => {
+    if (status() === "saving") {
       return;
     }
-    const timer = setTimeout(() => setStatus("idle"), 2000);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
-    if (status === "saving") {
-      return;
-    }
+    const { date } = props;
     setStatus("saving");
     setSaveError(null);
     try {
-      await saveEntryBody({ data: { date, body } });
+      await saveEntryBody({ data: { date, body: body() } });
       clearDraft(date);
       setStatus("saved");
       // Reload the entry so its updatedAt matches what was just saved.
@@ -108,50 +106,56 @@ function Editor({ date, today, entry }: EditorProps) {
   };
 
   return (
-    <form className="entry" onSubmit={(event) => void save(event)}>
-      <header className="topbar">
-        <h1 className="topbar-date">{formatEntryDate(date)}</h1>
-        <CalendarPopup date={date} today={today} />
+    <form
+      class="entry"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <header class="topbar">
+        <h1 class="topbar-date">{formatEntryDate(props.date)}</h1>
+        <CalendarPopup date={props.date} today={props.today} />
         <Button
           type="submit"
-          className="save-button"
-          disabled={!hydrated || status === "saving"}
+          class="save-button"
+          disabled={!hydrated() || status() === "saving"}
           // aria-disabled only once hydrated: the server render needs the native attribute.
-          focusableWhenDisabled={hydrated}
+          focusableWhenDisabled={hydrated()}
         >
-          {status === "saving" ? "保存中…" : status === "saved" ? "保存しました" : "保存"}
+          {status() === "saving" ? "保存中…" : status() === "saved" ? "保存しました" : "保存"}
         </Button>
       </header>
-      {saveError !== null && (
-        <p className="error" role="alert">
-          保存できませんでした: {saveError}
+      <Show when={saveError() !== null}>
+        <p class="error" role="alert">
+          保存できませんでした: {saveError()}
         </p>
-      )}
+      </Show>
       <Textarea
-        className="body"
+        class="body"
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
         submitShortcut="mod+enter"
-        value={body}
+        value={body()}
         onValueChange={(value) => {
           setBody(value);
-          writeDraft(date, value);
+          writeDraft(props.date, value);
         }}
       />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
-        <AlertDialogBackdrop className="dialog-backdrop" />
-        <AlertDialogContent className="dialog">
-          <AlertDialogTitle className="dialog-title">書きかけがあります</AlertDialogTitle>
-          <AlertDialogDescription className="dialog-description">
+        <AlertDialogBackdrop class="dialog-backdrop" />
+        <AlertDialogContent class="dialog">
+          <AlertDialogTitle class="dialog-title">書きかけがあります</AlertDialogTitle>
+          <AlertDialogDescription class="dialog-description">
             保存していない書きかけを復元しますか？
           </AlertDialogDescription>
-          <div className="dialog-actions">
-            <AlertDialogClose className="text-button" value="discard">
+          <div class="dialog-actions">
+            <AlertDialogClose class="text-button" value="discard">
               破棄
             </AlertDialogClose>
-            <AlertDialogClose className="save-button" value="restore">
+            <AlertDialogClose class="save-button" value="restore">
               復元
             </AlertDialogClose>
           </div>

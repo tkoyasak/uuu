@@ -1,8 +1,8 @@
 import { precompile } from "@ark/aot/unplugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import viteSolid from "@solidjs/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
@@ -17,7 +17,15 @@ export default defineConfig({
     env: cloudflareLint.env,
     ignorePatterns: [...cloudflareLint.ignorePatterns, "src/routeTree.gen.ts", ".cloudflare/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    rules: {
+      // The shared config assumes React; its rules misread Solid's JSX (class, kebab-case SVG attributes).
+      ...Object.fromEntries(
+        Object.keys(cloudflareLint.rules ?? {})
+          .filter((rule) => rule.startsWith("react/"))
+          .map((rule) => [rule, "off"]),
+      ),
+      "vite-plus/prefer-vite-plus-imports": "error",
+    },
     overrides: [
       {
         // TanStack Router redirects by throwing `redirect()`, which is not an Error.
@@ -28,10 +36,12 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   resolve: { tsconfigPaths: true },
+  // @ui-sdk/solid must share the app's copy of the core, or its components throw in dev.
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
   plugins: lazyPlugins(() => [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
     precompile.vite({ prune: false }),
-    viteReact(),
+    viteSolid({ ssr: true }),
   ]),
 });
