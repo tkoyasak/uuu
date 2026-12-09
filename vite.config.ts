@@ -28,12 +28,18 @@ export default defineConfig({
           .filter((rule) => rule.startsWith("react/"))
           .map((rule) => [rule, "off"]),
       ),
+
       "vite-plus/prefer-vite-plus-imports": "error",
+
       "@stylexjs/valid-styles": "error",
-      "@stylexjs/no-unused": "error",
-      "@stylexjs/valid-shorthands": "warn",
-      "@stylexjs/sort-keys": "warn",
+      "@stylexjs/sort-keys": "error",
+      "@stylexjs/valid-shorthands": "error",
       "@stylexjs/enforce-extension": "error",
+      "@stylexjs/no-unused": "error",
+      "@stylexjs/no-legacy-contextual-styles": "error",
+      "@stylexjs/no-lookahead-selectors": "error",
+      "@stylexjs/no-nonstandard-styles": "error",
+      "@stylexjs/no-conflicting-props": "error",
     },
     overrides: [
       {

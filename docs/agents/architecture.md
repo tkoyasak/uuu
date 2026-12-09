@@ -52,9 +52,8 @@
   test, format and lint; `vite` is aliased to `@voidzero-dev/vite-plus-core`
   through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
   (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
-  off; `@stylexjs/eslint-plugin` loaded as an oxlint JS plugin with
-  `valid-styles`, `no-unused`, `valid-shorthands`, `sort-keys` and
-  `enforce-extension`) and the
+  off; `@stylexjs/eslint-plugin` loaded as an oxlint JS plugin with all
+  its rules as errors) and the
   staged-file rule live in `vite.config.ts`. `pnpm check`
   (`vp check`) runs format, lint and type checks.
 - Pre-commit: `.vite-hooks/pre-commit` runs
