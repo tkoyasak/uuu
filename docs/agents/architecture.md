@@ -1,8 +1,7 @@
 # Architecture
 
 - **Framework**: [TanStack Start](https://tanstack.com/start) (React),
-  scaffolded with `pnpx @tanstack/cli create --blank --deployment cloudflare`
-  (`.cta.json` records the choices for `tanstack add`).
+  scaffolded with `pnpx @tanstack/cli create --blank --deployment cloudflare`.
 - **UI**: React 19 with [Base UI](https://base-ui.com) (`@base-ui/react`)
   for interactive parts (popover, alert dialog, button). Plain CSS in
   `src/styles.css`; no Tailwind. Base UI ships its docs in
