@@ -1,12 +1,21 @@
-import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { Button } from "@base-ui/react/button";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  createAlertDialogController,
+} from "@ui-sdk/react/alert-dialog";
+import { Button } from "@ui-sdk/react/button";
+import { Textarea } from "@ui-sdk/react/textarea";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { CalendarPopup } from "../components/CalendarPopup";
 import { formatEntryDate } from "../lib/date";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
-import type { Draft, SavedEntry } from "../lib/draft";
+import type { SavedEntry } from "../lib/draft";
 import { loadEntryPage, saveEntryBody } from "../server/entries";
 
 export const Route = createFileRoute("/$date")({
@@ -49,18 +58,27 @@ function Editor({ date, today, entry }: EditorProps) {
   const [body, setBody] = useState(entry?.body ?? "");
   const [status, setStatus] = useState<Status>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [restorable, setRestorable] = useState<Draft | null>(null);
+  const [restoreDialog] = useState(() => createAlertDialogController());
   // The entry as opened: later loader refreshes (after a save) must not re-offer the draft.
   const openedEntry = useRef(entry);
 
   useEffect(() => {
     const draft = readDraft(date);
-    if (shouldOfferRestore(draft, openedEntry.current)) {
-      setRestorable(draft);
-    } else {
+    if (!shouldOfferRestore(draft, openedEntry.current)) {
       clearDraft(date);
+      return;
     }
-  }, [date]);
+    // Aborted on cleanup, so StrictMode's second mount doesn't queue the question twice.
+    const asking = new AbortController();
+    void restoreDialog.open({ signal: asking.signal }).then((result) => {
+      if (result.returnValue === "restore") {
+        setBody(draft.body);
+      } else if (result.returnValue === "discard") {
+        clearDraft(date);
+      }
+    });
+    return () => asking.abort();
+  }, [date, restoreDialog]);
 
   useEffect(() => {
     if (status !== "saved") {
@@ -72,6 +90,9 @@ function Editor({ date, today, entry }: EditorProps) {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    if (status === "saving") {
+      return;
+    }
     setStatus("saving");
     setSaveError(null);
     try {
@@ -91,7 +112,13 @@ function Editor({ date, today, entry }: EditorProps) {
       <header className="topbar">
         <h1 className="topbar-date">{formatEntryDate(date)}</h1>
         <CalendarPopup date={date} today={today} />
-        <Button type="submit" className="save-button" disabled={!hydrated || status === "saving"}>
+        <Button
+          type="submit"
+          className="save-button"
+          disabled={!hydrated || status === "saving"}
+          // aria-disabled only once hydrated: the server render needs the native attribute.
+          focusableWhenDisabled={hydrated}
+        >
           {status === "saving" ? "保存中…" : status === "saved" ? "保存しました" : "保存"}
         </Button>
       </header>
@@ -100,55 +127,36 @@ function Editor({ date, today, entry }: EditorProps) {
           保存できませんでした: {saveError}
         </p>
       )}
-      <textarea
+      <Textarea
         className="body"
         name="body"
         aria-label="本文"
         placeholder="今日のこと"
+        submitShortcut="mod+enter"
         value={body}
-        onChange={(event) => {
-          setBody(event.currentTarget.value);
-          writeDraft(date, event.currentTarget.value);
+        onValueChange={(value) => {
+          setBody(value);
+          writeDraft(date, value);
         }}
       />
-      <AlertDialog.Root
-        open={restorable !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRestorable(null);
-          }
-        }}
-      >
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="dialog-backdrop" />
-          <AlertDialog.Popup className="dialog">
-            <AlertDialog.Title className="dialog-title">書きかけがあります</AlertDialog.Title>
-            <AlertDialog.Description className="dialog-description">
-              保存していない書きかけを復元しますか？
-            </AlertDialog.Description>
-            <div className="dialog-actions">
-              <AlertDialog.Close
-                className="text-button"
-                onClick={() => {
-                  clearDraft(date);
-                }}
-              >
-                破棄
-              </AlertDialog.Close>
-              <AlertDialog.Close
-                className="save-button"
-                onClick={() => {
-                  if (restorable !== null) {
-                    setBody(restorable.body);
-                  }
-                }}
-              >
-                復元
-              </AlertDialog.Close>
-            </div>
-          </AlertDialog.Popup>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+      {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
+      <AlertDialog controller={restoreDialog} dismissible={false}>
+        <AlertDialogBackdrop className="dialog-backdrop" />
+        <AlertDialogContent className="dialog">
+          <AlertDialogTitle className="dialog-title">書きかけがあります</AlertDialogTitle>
+          <AlertDialogDescription className="dialog-description">
+            保存していない書きかけを復元しますか？
+          </AlertDialogDescription>
+          <div className="dialog-actions">
+            <AlertDialogClose className="text-button" value="discard">
+              破棄
+            </AlertDialogClose>
+            <AlertDialogClose className="save-button" value="restore">
+              復元
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }

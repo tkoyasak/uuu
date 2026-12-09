@@ -1,7 +1,18 @@
-import { Popover } from "@base-ui/react/popover";
+import { endOfMonth, startOfMonth } from "@ui-sdk/core/date";
+import {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+} from "@ui-sdk/react/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { WEEKDAYS, formatMonth, monthGrid, monthOf, monthRange, shiftMonth } from "../lib/calendar";
 import { fetchEntryDates } from "../server/entries";
 
 interface Props {
@@ -9,6 +20,8 @@ interface Props {
   date: string;
   today: string;
 }
+
+const monthOf = (date: string) => date.slice(0, 7);
 
 /** Top-bar button that opens a month calendar; days with an entry get a dot, future days are disabled. */
 export function CalendarPopup({ date, today }: Props) {
@@ -23,7 +36,8 @@ export function CalendarPopup({ date, today }: Props) {
       return;
     }
     let current = true;
-    void fetchEntryDates({ data: monthRange(month) })
+    const first = `${month}-01`;
+    void fetchEntryDates({ data: { from: startOfMonth(first), to: endOfMonth(first) } })
       .catch(() => [])
       .then((dates) => {
         if (current) {
@@ -35,15 +49,9 @@ export function CalendarPopup({ date, today }: Props) {
     };
   }, [open, month]);
 
-  const pick = (picked: string) => {
-    setOpen(false);
-    if (picked !== date) {
-      void navigate({ to: "/$date", params: { date: picked } });
-    }
-  };
-
   return (
-    <Popover.Root
+    <Popover
+      presentation="auto"
       open={open}
       onOpenChange={(next) => {
         if (next) {
@@ -52,71 +60,53 @@ export function CalendarPopup({ date, today }: Props) {
         setOpen(next);
       }}
     >
-      <Popover.Trigger className="icon-button" aria-label="カレンダーを開く">
+      <PopoverTrigger className="icon-button" aria-label="カレンダーを開く">
         <CalendarIcon />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner side="bottom" align="end" sideOffset={8}>
-          <Popover.Popup className="calendar">
-            <div className="calendar-nav">
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="前の月"
-                onClick={() => setMonth(shiftMonth(month, -1))}
-              >
-                ‹
-              </button>
-              <Popover.Title className="calendar-title">{formatMonth(month)}</Popover.Title>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="次の月"
-                disabled={month >= monthOf(today)}
-                onClick={() => setMonth(shiftMonth(month, 1))}
-              >
-                ›
-              </button>
-            </div>
-            <table className="calendar-table">
-              <thead>
-                <tr>
-                  {WEEKDAYS.map((weekday) => (
-                    <th key={weekday} scope="col">
-                      {weekday}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {monthGrid(month).map((week) => (
-                  <tr key={week.find((day) => day !== null)}>
-                    {week.map((day, index) => (
-                      <td key={day ?? `pad-${index}`}>
-                        {day !== null && (
-                          <button
-                            type="button"
-                            className="calendar-day"
-                            disabled={day > today}
-                            aria-current={day === date ? "date" : undefined}
-                            data-today={day === today ? "" : undefined}
-                            data-selected={day === date ? "" : undefined}
-                            data-marked={marked.has(day) ? "" : undefined}
-                            onClick={() => pick(day)}
-                          >
-                            {Number(day.slice(8))}
-                          </button>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+      </PopoverTrigger>
+      <PopoverContent className="calendar" side="bottom" align="end" sideOffset={8} aria-label="カレンダー">
+        <Calendar
+          value={date}
+          onValueChange={(picked) => {
+            setOpen(false);
+            if (typeof picked === "string" && picked !== date) {
+              void navigate({ to: "/$date", params: { date: picked } });
+            }
+          }}
+          month={month}
+          onMonthChange={setMonth}
+          today={today}
+          max={today}
+          locale="ja-JP"
+          weekStartsOn={0}
+          weekdayFormat="narrow"
+          showOutsideDays={false}
+        >
+          <div className="calendar-nav">
+            <CalendarPrevious className="icon-button" aria-label="前の月">
+              ‹
+            </CalendarPrevious>
+            <CalendarHeading className="calendar-title" />
+            <CalendarNext className="icon-button" aria-label="次の月">
+              ›
+            </CalendarNext>
+          </div>
+          <CalendarGrid className="calendar-grid">
+            <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+            <CalendarWeeks>
+              {(cell) => (
+                <CalendarDay
+                  value={cell.date}
+                  className="calendar-day"
+                  data-marked={marked.has(cell.date) ? "" : undefined}
+                >
+                  {Number(cell.date.slice(8))}
+                </CalendarDay>
+              )}
+            </CalendarWeeks>
+          </CalendarGrid>
+        </Calendar>
+      </PopoverContent>
+    </Popover>
   );
 }
 

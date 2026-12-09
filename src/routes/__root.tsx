@@ -31,7 +31,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <div className="root">{children}</div>
+        {children}
         <Scripts />
       </body>
     </html>

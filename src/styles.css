@@ -37,11 +37,6 @@ body {
   height: 100%;
 }
 
-/* Base UI portals render above this stacking context. */
-.root {
-  isolation: isolate;
-}
-
 .entry {
   display: flex;
   flex-direction: column;
@@ -84,11 +79,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.icon-button:hover:not(:disabled) {
+.icon-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--line);
 }
 
-.icon-button:disabled {
+.icon-button:disabled,
+.icon-button[aria-disabled="true"] {
   opacity: 0.3;
   cursor: default;
 }
@@ -100,7 +96,8 @@ body {
   font-weight: 600;
 }
 
-.save-button:disabled {
+.save-button:disabled,
+.save-button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;
 }
@@ -134,10 +131,16 @@ body {
 
 .calendar {
   padding: 12px;
+  color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.calendar[data-presentation="sheet"] {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  border-radius: 14px 14px 0 0;
 }
 
 .calendar-nav {
@@ -153,40 +156,36 @@ body {
   font-weight: 600;
 }
 
-.calendar-table {
-  border-collapse: collapse;
+.calendar-grid {
+  margin-inline: auto;
+  border-collapse: separate;
+  border-spacing: 2px;
 }
 
-.calendar-table th {
-  width: 40px;
+.calendar-grid th {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }
 
-.calendar-table td {
-  padding: 1px;
-}
-
 .calendar-day {
   position: relative;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
   width: 40px;
   height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0;
+  text-align: center;
   border-radius: 50%;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
 
-.calendar-day:hover:not(:disabled) {
+.calendar-day:hover:not([data-disabled]) {
   background: var(--line);
+}
+
+.calendar-day:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
 }
 
 .calendar-day[data-today] {
@@ -198,7 +197,7 @@ body {
   background: var(--fg);
 }
 
-.calendar-day:disabled {
+.calendar-day[data-disabled] {
   color: var(--muted);
   opacity: 0.4;
   cursor: default;
@@ -208,6 +207,8 @@ body {
   content: "";
   position: absolute;
   bottom: 5px;
+  left: 50%;
+  translate: -50%;
   width: 5px;
   height: 5px;
   border-radius: 50%;
