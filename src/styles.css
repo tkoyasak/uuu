@@ -3,7 +3,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* The root font is 17px, so the default 0.25rem step would land off the 4px grid. */
   --spacing: 4px;
   --color-bg: #faf8f4;
   --color-fg: #24222b;
