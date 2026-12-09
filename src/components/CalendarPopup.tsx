@@ -1,11 +1,19 @@
-import { DatePicker, useDatePicker } from "@ark-ui/solid/date-picker";
-import { parseDate } from "@internationalized/date";
-import { useRouter } from "@void/solid";
-import { fetch } from "void/client";
-import { routeUrl } from "void/routes";
-import { createEffect, createSignal, Index, on } from "solid-js";
-import { Portal } from "solid-js/web";
-import { TIME_ZONE } from "../lib/date";
+import { endOfMonth, startOfMonth } from "@ui-sdk/core/date";
+import {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+} from "@ui-sdk/react/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { fetchEntryDates } from "../server/entries";
 
 interface Props {
   /** The open entry date. */
@@ -13,106 +21,92 @@ interface Props {
   today: string;
 }
 
-/** Top-bar button that opens a month calendar; days with an entry get a dot, future days are disabled. */
-export function CalendarPopup(props: Props) {
-  const router = useRouter();
-  const [marked, setMarked] = createSignal<ReadonlySet<string>>(new Set());
+const monthOf = (date: string) => date.slice(0, 7);
 
-  const datePicker = useDatePicker(() => ({
-    locale: "ja-JP",
-    timeZone: TIME_ZONE,
-    value: [parseDate(props.date)],
-    max: parseDate(props.today),
-    positioning: { placement: "bottom-end" },
-    onValueChange: (details) => {
-      const picked = details.value[0]?.toString();
-      if (picked && picked !== props.date) {
-        void router.visit(routeUrl("/[date]", { params: { date: picked } }));
-      }
-    },
-  }));
+/** Top-bar button that opens a month calendar; days with an entry get a dot, future days are disabled. */
+export function CalendarPopup({ date, today }: Props) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(() => monthOf(date));
+  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
 
   // Load the dots for the month on screen whenever the popup is open.
-  createEffect(
-    on(
-      () => {
-        const api = datePicker();
-        return api.open ? `${api.visibleRange.start}..${api.visibleRange.end}` : null;
-      },
-      (range) => {
-        if (range === null) {
-          return;
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    let current = true;
+    const first = `${month}-01`;
+    void fetchEntryDates({ data: { from: startOfMonth(first), to: endOfMonth(first) } })
+      .catch(() => [])
+      .then((dates) => {
+        if (current) {
+          setMarked(new Set(dates));
         }
-        const [from, to] = range.split("..");
-        fetch("/api/entry-dates", { query: { from, to } })
-          .then((result) => setMarked(new Set(result.dates)))
-          .catch(() => setMarked(new Set<string>()));
-      },
-    ),
-  );
+      });
+    return () => {
+      current = false;
+    };
+  }, [open, month]);
 
   return (
-    <DatePicker.RootProvider value={datePicker}>
-      <DatePicker.Control>
-        <DatePicker.Trigger class="icon-button" aria-label="カレンダーを開く">
-          <CalendarIcon />
-        </DatePicker.Trigger>
-      </DatePicker.Control>
-      <Portal>
-        <DatePicker.Positioner>
-          <DatePicker.Content class="calendar">
-            <DatePicker.View view="day">
-              <DatePicker.Context>
-                {(context) => (
-                  <>
-                    <DatePicker.ViewControl class="calendar-nav">
-                      <DatePicker.PrevTrigger class="icon-button" aria-label="前の月">
-                        ‹
-                      </DatePicker.PrevTrigger>
-                      <DatePicker.RangeText class="calendar-title" />
-                      <DatePicker.NextTrigger class="icon-button" aria-label="次の月">
-                        ›
-                      </DatePicker.NextTrigger>
-                    </DatePicker.ViewControl>
-                    <DatePicker.Table class="calendar-table">
-                      <DatePicker.TableHead>
-                        <DatePicker.TableRow>
-                          <Index each={context().weekDays}>
-                            {(weekDay) => (
-                              <DatePicker.TableHeader>{weekDay().narrow}</DatePicker.TableHeader>
-                            )}
-                          </Index>
-                        </DatePicker.TableRow>
-                      </DatePicker.TableHead>
-                      <DatePicker.TableBody>
-                        <Index each={context().weeks}>
-                          {(week) => (
-                            <DatePicker.TableRow>
-                              <Index each={week()}>
-                                {(day) => (
-                                  <DatePicker.TableCell value={day()}>
-                                    <DatePicker.TableCellTrigger
-                                      class="calendar-day"
-                                      data-marked={marked().has(day().toString()) ? "" : undefined}
-                                    >
-                                      {day().day}
-                                    </DatePicker.TableCellTrigger>
-                                  </DatePicker.TableCell>
-                                )}
-                              </Index>
-                            </DatePicker.TableRow>
-                          )}
-                        </Index>
-                      </DatePicker.TableBody>
-                    </DatePicker.Table>
-                  </>
-                )}
-              </DatePicker.Context>
-            </DatePicker.View>
-          </DatePicker.Content>
-        </DatePicker.Positioner>
-      </Portal>
-    </DatePicker.RootProvider>
+    <Popover
+      presentation="auto"
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setMonth(monthOf(date));
+        }
+        setOpen(next);
+      }}
+    >
+      <PopoverTrigger className="icon-button" aria-label="カレンダーを開く">
+        <CalendarIcon />
+      </PopoverTrigger>
+      <PopoverContent className="calendar" side="bottom" align="end" sideOffset={8} aria-label="カレンダー">
+        <Calendar
+          value={date}
+          onValueChange={(picked) => {
+            setOpen(false);
+            if (typeof picked === "string" && picked !== date) {
+              void navigate({ to: "/$date", params: { date: picked } });
+            }
+          }}
+          month={month}
+          onMonthChange={setMonth}
+          today={today}
+          max={today}
+          locale="ja-JP"
+          weekStartsOn={0}
+          weekdayFormat="narrow"
+          showOutsideDays={false}
+        >
+          <div className="calendar-nav">
+            <CalendarPrevious className="icon-button" aria-label="前の月">
+              ‹
+            </CalendarPrevious>
+            <CalendarHeading className="calendar-title" />
+            <CalendarNext className="icon-button" aria-label="次の月">
+              ›
+            </CalendarNext>
+          </div>
+          <CalendarGrid className="calendar-grid">
+            <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+            <CalendarWeeks>
+              {(cell) => (
+                <CalendarDay
+                  value={cell.date}
+                  className="calendar-day"
+                  data-marked={marked.has(cell.date) ? "" : undefined}
+                >
+                  {Number(cell.date.slice(8))}
+                </CalendarDay>
+              )}
+            </CalendarWeeks>
+          </CalendarGrid>
+        </Calendar>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -125,8 +119,8 @@ function CalendarIcon() {
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
+      strokeWidth="2"
+      strokeLinecap="round"
     >
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M3 10h18M8 3v4M16 3v4" />

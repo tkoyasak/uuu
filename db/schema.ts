@@ -1,4 +1,4 @@
-import { sqliteTable, text } from "void/schema-d1";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const entries = sqliteTable("entries", {
   /** Entry date, `YYYY-MM-DD` in Asia/Tokyo. One entry per date. */

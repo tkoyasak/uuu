@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { parseDraft, shouldOfferRestore } from "../src/lib/draft";
 
 describe("parseDraft", () => {
@@ -13,6 +13,10 @@ describe("parseDraft", () => {
     expect(parseDraft(null)).toBeNull();
     expect(parseDraft("{")).toBeNull();
     expect(parseDraft('{"body":1}')).toBeNull();
+  });
+
+  it("drops a draft whose savedAt isn't an ISO timestamp, since restore compares it as text", () => {
+    expect(parseDraft('{"body":"a","savedAt":"yesterday"}')).toBeNull();
   });
 });
 
