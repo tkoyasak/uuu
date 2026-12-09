@@ -16,7 +16,7 @@ import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../server/entries";
 import { colors, radii, shadows } from "../styles/tokens.stylex";
-import { buttons } from "../styles/buttons.stylex";
+import { buttons } from "../styles/buttons";
 
 interface Props {
   /** The open entry date. */
@@ -132,24 +132,24 @@ export function CalendarPopup(props: Props) {
 const styles = create({
   popup: {
     padding: 12,
-    paddingBottom: {
-      default: 12,
-      "[data-presentation='sheet']": "calc(env(safe-area-inset-bottom) + 12px)",
-    },
-    color: colors.fg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderStyle: "solid",
     borderColor: colors.line,
     borderRadius: {
-      default: radii.card,
       "[data-presentation='sheet']": `${radii.card} ${radii.card} 0 0`,
+      default: radii.card,
     },
+    borderStyle: "solid",
+    borderWidth: 1,
+    backgroundColor: colors.surface,
     boxShadow: shadows.popup,
+    color: colors.fg,
+    paddingBottom: {
+      "[data-presentation='sheet']": "calc(env(safe-area-inset-bottom) + 12px)",
+      default: 12,
+    },
   },
   nav: {
-    display: "flex",
     alignItems: "center",
+    display: "flex",
     justifyContent: "space-between",
     marginBottom: 4,
   },
@@ -164,41 +164,41 @@ const styles = create({
     borderSpacing: 2,
   },
   weekday: {
+    color: colors.muted,
     fontSize: 12,
     fontWeight: 500,
-    color: colors.muted,
   },
   day: {
-    position: "relative",
-    width: 40,
-    height: 40,
     padding: 0,
-    textAlign: "center",
     borderRadius: "50%",
-    cursor: { default: "pointer", "[data-disabled]": "default" },
-    fontVariantNumeric: "tabular-nums",
-    fontWeight: { default: null, "[data-today]": 700 },
-    color: { default: null, "[data-selected]": colors.bg, "[data-disabled]": colors.muted },
+    outline: { default: null, ":focus-visible": `2px solid ${colors.fg}` },
     backgroundColor: {
+      "[data-selected]": colors.fg,
       default: null,
       ":hover:not([data-disabled])": colors.line,
-      "[data-selected]": colors.fg,
     },
-    opacity: { default: null, "[data-disabled]": 0.4 },
-    outline: { default: null, ":focus-visible": `2px solid ${colors.fg}` },
+    color: { "[data-disabled]": colors.muted, "[data-selected]": colors.bg, default: null },
+    cursor: { "[data-disabled]": "default", default: "pointer" },
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: { "[data-today]": 700, default: null },
+    opacity: { "[data-disabled]": 0.4, default: null },
     outlineOffset: { default: null, ":focus-visible": -2 },
+    position: "relative",
+    textAlign: "center",
+    height: 40,
+    width: 40,
   },
   marked: {
     "::after": {
-      content: '""',
-      position: "absolute",
-      bottom: 5,
-      left: "50%",
-      translate: "-50%",
-      width: 5,
-      height: 5,
       borderRadius: "50%",
       backgroundColor: colors.accent,
+      content: '""',
+      position: "absolute",
+      translate: "-50%",
+      bottom: 5,
+      height: 5,
+      left: "50%",
+      width: 5,
     },
   },
   markedSelected: {
