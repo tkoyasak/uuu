@@ -14,7 +14,9 @@
       "binding": "DB",
       "database_name": "uuu-db",
       "database_id": "3dee64e6-1158-459c-ab9a-c9b899cd8a8d",
-      "migrations_dir": "db/migrations"
+      "migrations_dir": "db/migrations",
+      // Drizzle v1 layout: one folder per migration.
+      "migrations_pattern": "db/migrations/*/migration.sql"
     }
   ]
 }
