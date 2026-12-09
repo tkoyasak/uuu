@@ -1,10 +1,8 @@
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-import { isEntryDate, isOpenableDate, todayIn } from "../lib/date";
+import { isOpenableDate, todayIn } from "../lib/date";
 import { getEntry, listEntryDates, saveEntry } from "../lib/entries";
-
-const entryDate = z.string().refine(isEntryDate, "Expected YYYY-MM-DD");
+import { entryDatesInput, entryPageInput, saveEntryInput } from "../lib/schemas";
 
 /** Redirect to today's entry page; "today" is always the server's ({@link todayIn}). */
 export const redirectToToday = createServerFn().handler(() => {
@@ -13,7 +11,7 @@ export const redirectToToday = createServerFn().handler(() => {
 
 /** The entry page's data. Malformed or future dates redirect to today. */
 export const loadEntryPage = createServerFn()
-  .validator(z.string())
+  .validator(entryPageInput)
   .handler(async ({ data: date }) => {
     const today = todayIn();
     if (!isOpenableDate(date, today)) {
@@ -23,7 +21,7 @@ export const loadEntryPage = createServerFn()
   });
 
 export const saveEntryBody = createServerFn({ method: "POST" })
-  .validator(z.object({ date: z.string(), body: z.string().max(200_000) }))
+  .validator(saveEntryInput)
   .handler(async ({ data }) => {
     if (!isOpenableDate(data.date, todayIn())) {
       throw new Error("この日付には保存できません");
@@ -33,5 +31,5 @@ export const saveEntryBody = createServerFn({ method: "POST" })
 
 /** Dates with an entry in a range, for the calendar's dots. */
 export const fetchEntryDates = createServerFn()
-  .validator(z.object({ from: entryDate, to: entryDate }))
+  .validator(entryDatesInput)
   .handler(({ data }) => listEntryDates(data.from, data.to));

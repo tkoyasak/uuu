@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { type } from "arktype";
 
 /** Unsaved text for one entry date, kept in this device's localStorage. */
 export interface Draft {
@@ -15,15 +15,15 @@ export interface SavedEntry {
 
 const draftKey = (date: string) => `uuu:draft:${date}`;
 
-const draftSchema = z.object({ body: z.string(), savedAt: z.string() });
+const draftSchema = type({ body: "string", savedAt: "string" });
 
 export function parseDraft(raw: string | null): Draft | null {
   if (raw === null) {
     return null;
   }
   try {
-    const result = draftSchema.safeParse(JSON.parse(raw));
-    return result.success ? result.data : null;
+    const data: unknown = JSON.parse(raw);
+    return draftSchema.allows(data) ? data : null;
   } catch {
     // Corrupt drafts are dropped.
     return null;

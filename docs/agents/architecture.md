@@ -24,9 +24,14 @@
   records each migration by its path under `db/migrations`
   (`<name>/migration.sql`); renaming or moving a migration folder makes cf
   apply it again.
+- **Validation**: ArkType 3, precompiled at build time by `@ark/aot`
+  (`precompile.vite()` in `vite.config.ts` and `vitest.config.ts`), so no
+  parser ships. Server function inputs are defined in `src/lib/schemas.ts`:
+  `@ark/aot` can't precompile a definition inside a module TanStack Start
+  rewrites (`src/server/`), and the build fails if one is written there.
 - **Storage (later)**: R2, for images.
 - **Code layout**: pure logic in `src/lib/` (dates, calendar grid, save rule,
-  draft), DB access in `src/lib/entries.ts` (server-only), server functions in
+  draft, validation schemas), DB access in `src/lib/entries.ts` (server-only), server functions in
   `src/server/`, UI in `src/routes/` and `src/components/`, tests in `tests/`.
 - **Tests**: Vitest (`vitest.config.ts`, separate from the Vite/Workers
   config), core logic only. No E2E tests.
