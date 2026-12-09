@@ -14,3 +14,4 @@ todos.json
 *.tsbuildinfo
 .cloudflare
 .vitest/
+.playwright-mcp/
