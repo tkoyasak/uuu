@@ -3,7 +3,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
 import stylex from "@stylexjs/unplugin/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import viteSolid from "@solidjs/vite-plugin";
+import solid from "@solidjs/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
@@ -46,10 +46,10 @@ export default defineConfig({
   },
   // oxlint-disable-next-line typescript/no-unsafe-return -- @stylexjs/unplugin types every plugin as any.
   plugins: lazyPlugins(() => [
-    stylex(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
+    stylex(),
+    solid({ ssr: true }),
     precompile.vite({ prune: false }),
-    viteSolid({ ssr: true }),
   ]),
 });
