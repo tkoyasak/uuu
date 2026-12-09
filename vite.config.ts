@@ -50,7 +50,9 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
-    stylex() as Plugin,
+    stylex({
+      cssInjectionTarget: (fileName: string) => /(^|\/)global-[\w-]+\.css$/.test(fileName),
+    }) as Plugin,
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
     precompile.vite({ prune: false }),
