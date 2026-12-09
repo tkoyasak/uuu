@@ -63,7 +63,13 @@ export function CalendarPopup({ date, today }: Props) {
       <PopoverTrigger className="icon-button" aria-label="カレンダーを開く">
         <CalendarIcon />
       </PopoverTrigger>
-      <PopoverContent className="calendar" side="bottom" align="end" sideOffset={8} aria-label="カレンダー">
+      <PopoverContent
+        className="calendar"
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        aria-label="カレンダー"
+      >
         <Calendar
           value={date}
           onValueChange={(picked) => {

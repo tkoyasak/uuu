@@ -33,14 +33,21 @@
 - **Code layout**: pure logic in `src/lib/` (dates, save rule,
   draft, validation schemas), DB access in `src/lib/entries.ts` (server-only), server functions in
   `src/server/`, UI in `src/routes/` and `src/components/`, tests in `tests/`.
-- **Tests**: Vitest (`vitest.config.ts`, separate from the Vite/Workers
-  config), core logic only. No E2E tests.
+- **Tests**: Vitest through Vite+ (`vp test`; `vitest.config.ts`, separate
+  from the Vite/Workers config), core logic only. No E2E tests.
 
 ## Tooling
 
 - pnpm with versions from `mise.toml`. Scripts: `pnpm dev`, `pnpm test`,
-  `pnpm lint` (oxlint with `@cloudflare/oxlint-config`), `pnpm typecheck`,
-  `pnpm build`.
+  `pnpm check`, `pnpm build`.
+- [Vite+](https://viteplus.dev) (`vite-plus`, the `vp` CLI) runs dev, build,
+  test, format and lint; `vite` is aliased to `@voidzero-dev/vite-plus-core`
+  through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
+  (oxlint with `@cloudflare/oxlint-config`, type-aware) and the staged-file
+  rule live in `vite.config.ts`. `pnpm check` (`vp check`) runs format, lint
+  and type checks.
+- Pre-commit: `.vite-hooks/pre-commit` runs `vp staged` (`vp check --fix` on
+  staged files). `vp config` installs the hook on `pnpm install` (`prepare`).
 - `.cloudflare/` is cf's ignored working directory: `types/index.d.ts` (the
   `Env` types, inferred from `cloudflare.config.ts` by `cf workers types` on
   `postinstall`), `state/` (local resources) and `output/` (build output).

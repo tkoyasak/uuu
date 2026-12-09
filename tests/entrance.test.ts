@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import config from "../cloudflare.config";
 
 // Cloudflare Access on uuu.tkoyasak.dev is the only auth (docs/agents/auth.md).
