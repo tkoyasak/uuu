@@ -34,10 +34,6 @@ export default defineConfig({
         files: ["src/server/**", "src/routes/**"],
         rules: { "typescript/only-throw-error": "off" },
       },
-      {
-        files: ["vite.config.ts"],
-        rules: { "typescript/no-unsafe-type-assertion": "off" },
-      },
     ],
     options: { typeAware: true, typeCheck: true },
   },
@@ -50,6 +46,7 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- @stylexjs/unplugin types every plugin as any.
     stylex() as Plugin,
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
