@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "vite-plus/test";
 import { planSave } from "../src/lib/save-plan";
 
 it("deletes the entry when the body is blank, so there is no separate delete button", () => {
