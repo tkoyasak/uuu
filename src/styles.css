@@ -1,44 +1,27 @@
 @layer ui-sdk;
 
-@import "tailwindcss";
-
-@theme {
-  --spacing: 4px;
-  --color-bg: #faf8f4;
-  --color-fg: #24222b;
-  --color-muted: #8a8580;
-  --color-line: #e4dfd6;
-  --color-accent: #b5543a;
-  --color-surface: #ffffff;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --shadow-popup: 0 12px 32px rgb(0 0 0 / 18%);
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
 }
 
-@layer base {
-  :root {
-    color-scheme: light dark;
-    font:
-      17px/1.7 system-ui,
-      -apple-system,
-      "Hiragino Sans",
-      sans-serif;
-    color: var(--color-fg);
-    background: var(--color-bg);
-    -webkit-text-size-adjust: 100%;
+:root {
+  color-scheme: light dark;
+  font:
+    17px/1.7 system-ui,
+    -apple-system,
+    "Hiragino Sans",
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
 
-    @media (prefers-color-scheme: dark) {
-      --color-bg: #1b1a20;
-      --color-fg: #ece8df;
-      --color-muted: #8d8893;
-      --color-line: #34313b;
-      --color-accent: #e08a6e;
-      --color-surface: #24222b;
-    }
-  }
+* {
+  box-sizing: border-box;
+}
 
-  html,
-  body {
-    height: 100%;
-  }
+html,
+body {
+  margin: 0;
+  height: 100%;
 }
