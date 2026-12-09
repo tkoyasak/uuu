@@ -1,6 +1,6 @@
 # uuu
 
-Personal, single-user diary web app (TanStack Start + React + ui-sdk + Cloudflare D1).
+Personal, single-user diary web app (TanStack Start + Solid 2 + ui-sdk + Cloudflare D1).
 
 ## Project docs
 
@@ -21,5 +21,6 @@ Read the relevant doc in `docs/agents/` before touching the code.
 - Generated, don't edit: `src/routeTree.gen.ts` (committed), `.cloudflare/` (ignored; `cf workers types`, local state, build output).
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`; never hand-write or reorder files in `db/migrations/`.
 - Import `src/lib/entries.ts` (D1) only from `src/server/`.
-- Before using ui-sdk, read `node_modules/@ui-sdk/react/docs/llms.txt`; to build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading and read `rendering.md` next to it.
+- Solid 2 is not 1.x: read `node_modules/solid-js/CHEATSHEET.md` before writing Solid code.
+- Before using ui-sdk, read `node_modules/@ui-sdk/solid/docs/llms.txt`; to build a new component, also search `node_modules/@ui-sdk/solid/docs/core.md` by heading and read `rendering.md` next to it.
 - Validation is ArkType (precompiled by `@ark/aot`), not zod. Define server function inputs in `src/lib/schemas.ts`, never in `src/server/`.
