@@ -38,6 +38,11 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // @ui-sdk/solid must share the app's copy of the core, or its components throw in dev.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  environments: {
+    ssr: {
+      optimizeDeps: { include: ["@solidjs/web"] },
+    },
+  },
   plugins: lazyPlugins(() => [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
