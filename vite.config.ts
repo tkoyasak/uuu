@@ -50,9 +50,9 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
+    stylex() as Plugin,
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
-    stylex() as Plugin,
     precompile.vite({ prune: false }),
     viteSolid({ ssr: true }),
   ]),
