@@ -1,6 +1,7 @@
 import { precompile } from "@ark/aot/unplugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import viteSolid from "@solidjs/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
@@ -46,6 +47,7 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
+    tailwindcss(),
     precompile.vite({ prune: false }),
     viteSolid({ ssr: true }),
   ]),

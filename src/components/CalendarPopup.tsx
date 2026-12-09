@@ -21,6 +21,9 @@ interface Props {
   today: string;
 }
 
+const iconButton =
+  "inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-control border border-transparent [-webkit-tap-highlight-color:transparent] not-disabled:not-aria-disabled:hover:bg-line disabled:cursor-default disabled:opacity-30 aria-disabled:cursor-default aria-disabled:opacity-30";
+
 const monthOf = (date: string) => date.slice(0, 7);
 
 /** Top-bar button that opens a month calendar; days with an entry get a dot, future days are disabled. */
@@ -63,11 +66,11 @@ export function CalendarPopup(props: Props) {
         setOpen(next);
       }}
     >
-      <PopoverTrigger class="icon-button" aria-label="カレンダーを開く">
+      <PopoverTrigger class={iconButton} aria-label="カレンダーを開く">
         <CalendarIcon />
       </PopoverTrigger>
       <PopoverContent
-        class="calendar"
+        class="rounded-card border border-line bg-surface p-3 text-fg shadow-popup data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:pb-[calc(env(safe-area-inset-bottom)+12px)]"
         side="bottom"
         align="end"
         sideOffset={8}
@@ -91,22 +94,26 @@ export function CalendarPopup(props: Props) {
           weekdayFormat="narrow"
           showOutsideDays={false}
         >
-          <div class="calendar-nav">
-            <CalendarPrevious class="icon-button" aria-label="前の月">
+          <div class="mb-1 flex items-center justify-between">
+            <CalendarPrevious class={iconButton} aria-label="前の月">
               ‹
             </CalendarPrevious>
-            <CalendarHeading class="calendar-title" />
-            <CalendarNext class="icon-button" aria-label="次の月">
+            <CalendarHeading class="text-[17px] font-semibold" />
+            <CalendarNext class={iconButton} aria-label="次の月">
               ›
             </CalendarNext>
           </div>
-          <CalendarGrid class="calendar-grid">
-            <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
+          <CalendarGrid class="mx-auto border-separate border-spacing-0.5">
+            <CalendarWeekdays>
+              {(index) => (
+                <CalendarWeekday index={index} class="text-[12px] font-medium text-muted" />
+              )}
+            </CalendarWeekdays>
             <CalendarWeeks>
               {(cell) => (
                 <CalendarDay
                   value={cell.date}
-                  class="calendar-day"
+                  class="relative size-10 cursor-pointer rounded-full p-0 text-center tabular-nums not-data-disabled:hover:bg-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg data-today:font-bold data-selected:bg-fg data-selected:text-bg data-disabled:cursor-default data-disabled:text-muted data-disabled:opacity-40 data-marked:after:absolute data-marked:after:bottom-[5px] data-marked:after:left-1/2 data-marked:after:size-[5px] data-marked:after:-translate-x-1/2 data-marked:after:rounded-full data-marked:after:bg-accent data-selected:data-marked:after:bg-bg"
                   data-marked={marked().has(cell.date) ? "" : undefined}
                 >
                   {Number(cell.date.slice(8))}
