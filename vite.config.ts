@@ -38,6 +38,13 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // @ui-sdk/solid must share the app's copy of the core, or its components throw in dev.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  environments: {
+    ssr: {
+      // The dep scanner misses the @solidjs/web import the JSX transform injects. Found mid-render,
+      // it reloads the SSR modules, and the in-flight render mixes two solid-js copies.
+      optimizeDeps: { include: ["@solidjs/web"] },
+    },
+  },
   plugins: lazyPlugins(() => [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
