@@ -15,7 +15,7 @@ Read the relevant doc in `docs/agents/` before touching the code.
 
 ## Rules
 
-- Use pnpm; tool versions come from `mise.toml`.
+- Use pnpm; Node and pnpm versions come from `devEngines` in `package.json`.
 - Toolchain is Vite+ (`vp`): format, lint and staged rules live in `vite.config.ts`, not in oxlint/oxfmt config files. Run `pnpm check` before committing; the pre-commit hook runs `vp staged`.
 - Cloudflare CLI is `cf` (`pnpm exec cf`), not wrangler; config is `cloudflare.config.ts`.
 - Generated, don't edit: `src/routeTree.gen.ts` (committed), `.cloudflare/` (ignored; `cf workers types`, local state, build output).
