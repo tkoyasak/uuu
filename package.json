@@ -27,14 +27,14 @@
     "@stylexjs/stylex": "0.19.2",
     "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.12",
-    "@ui-sdk/core": "0.1.0-beta.23",
-    "@ui-sdk/solid": "0.1.0-beta.23",
-    "arktype": "3.0.0-rc.12",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/solid": "0.1.0-beta.24",
+    "arktype": "3.0.2",
     "drizzle-orm": "1.0.0-rc.6",
     "solid-js": "2.0.4"
   },
   "devDependencies": {
-    "@ark/aot": "3.0.0-rc.12",
+    "@ark/aot": "3.0.2",
     "@cloudflare/oxlint-config": "0.2.0",
     "@cloudflare/vite-plugin": "2.0.0-rc.8",
     "@solidjs/vite-plugin": "3.0.1",
