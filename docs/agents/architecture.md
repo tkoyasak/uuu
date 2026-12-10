@@ -54,13 +54,14 @@
   `pnpm check`, `pnpm build`.
 - [Vite+](https://viteplus.dev) (`vite-plus`, the `vp` CLI) runs dev, build,
   test, format and lint; `vite` is aliased to `@voidzero-dev/vite-plus-core`
-  through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
-  (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
-  off; `@stylexjs/eslint-plugin` loaded as an oxlint JS plugin with all
-  its rules as errors; `@ark/aot/eslint` loaded through `lint/ark-aot.js`,
-  which re-exports its named `plugin` as the default export oxlint needs, and
-  reports ArkType definitions the build can't precompile) and the
-  staged-file rule live in `vite.config.ts`. `pnpm check`
+  through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt) and the
+  staged-file rule live in `vite.config.ts`; lint (oxlint) lives in
+  `lint/config.ts`, which `vite.config.ts` imports: `@cloudflare/oxlint-config`,
+  type-aware, its `react/*` rules off; `@stylexjs/eslint-plugin` as an oxlint
+  JS plugin with every rule it exports as an error; `@ark/aot/eslint`'s
+  `precompilable` (error) and `warnings` (warn), loaded through
+  `lint/ark-aot.js`, which re-exports its named `plugin` as the default export
+  oxlint needs. `pnpm check`
   (`vp check`) runs format, lint and type checks.
 - Pre-commit: `.vite-hooks/pre-commit` runs
   [Betterleaks](https://github.com/betterleaks/betterleaks) on the staged diff
