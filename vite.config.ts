@@ -20,6 +20,7 @@ export default defineConfig({
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
       { name: "@stylexjs", specifier: "@stylexjs/eslint-plugin" },
+      { name: "@ark/aot", specifier: "./lint/ark-aot.js" },
     ],
     rules: {
       // The shared config assumes React; its rules misread Solid's JSX (class, kebab-case SVG attributes).
@@ -30,6 +31,9 @@ export default defineConfig({
       ),
 
       "vite-plus/prefer-vite-plus-imports": "error",
+
+      "@ark/aot/precompilable": "error",
+      "@ark/aot/warnings": "warn",
 
       "@stylexjs/valid-styles": "error",
       "@stylexjs/sort-keys": "error",

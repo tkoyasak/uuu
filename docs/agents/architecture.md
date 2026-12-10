@@ -57,7 +57,9 @@
   through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
   (oxlint with `@cloudflare/oxlint-config`, type-aware, its `react/*` rules
   off; `@stylexjs/eslint-plugin` loaded as an oxlint JS plugin with all
-  its rules as errors) and the
+  its rules as errors; `@ark/aot/eslint` loaded through `lint/ark-aot.js`,
+  which re-exports its named `plugin` as the default export oxlint needs, and
+  reports ArkType definitions the build can't precompile) and the
   staged-file rule live in `vite.config.ts`. `pnpm check`
   (`vp check`) runs format, lint and type checks.
 - Pre-commit: `.vite-hooks/pre-commit` runs
