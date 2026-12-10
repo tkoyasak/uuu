@@ -111,12 +111,15 @@ function Editor(props: EditorProps) {
 
   return (
     <div {...attrs(styles.entry)}>
-      <h1 {...attrs(styles.heading)}>
-        <span {...attrs(styles.muted)} aria-hidden="true">
-          ######{" "}
-        </span>
-        {formatEntryDate(props.date)}
-      </h1>
+      <header {...attrs(styles.header)}>
+        <h1 {...attrs(styles.heading)}>
+          <span {...attrs(styles.muted)} aria-hidden="true">
+            ######{" "}
+          </span>
+          {formatEntryDate(props.date)}
+        </h1>
+        <CalendarPopup date={props.date} today={props.today} />
+      </header>
       <Show when={saveError() !== null}>
         <p {...attrs(styles.error)} role="alert">
           保存できませんでした: {saveError()}
@@ -130,9 +133,6 @@ function Editor(props: EditorProps) {
         value={body()}
         onValueChange={edit}
       />
-      <footer {...attrs(styles.bottombar)}>
-        <CalendarPopup date={props.date} today={props.today} />
-      </footer>
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
         <AlertDialogBackdrop {...attrs(styles.backdrop)} />
@@ -161,28 +161,22 @@ const styles = create({
     flexDirection: "column",
     height: "100dvh",
   },
+  header: {
+    alignItems: "center",
+    display: "flex",
+    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
+    paddingRight: "calc(env(safe-area-inset-right) + 8px)",
+    paddingTop: "calc(env(safe-area-inset-top) + 8px)",
+  },
   heading: {
     margin: 0,
+    flex: "1",
     fontFamily: "inherit",
     fontSize: "max(16px, 1rem)",
     fontWeight: "inherit",
-    paddingBottom: 0,
-    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
-    paddingRight: "calc(env(safe-area-inset-right) + 16px)",
-    paddingTop: "calc(env(safe-area-inset-top) + 16px)",
   },
   muted: {
     color: colors.muted,
-  },
-  bottombar: {
-    backgroundColor: colors.bg,
-    borderTopColor: colors.line,
-    borderTopStyle: "solid",
-    borderTopWidth: 1,
-    paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)",
-    paddingLeft: "calc(env(safe-area-inset-left) + 12px)",
-    paddingRight: "calc(env(safe-area-inset-right) + 12px)",
-    paddingTop: 8,
   },
   error: {
     margin: 0,
@@ -203,7 +197,7 @@ const styles = create({
     color: "inherit",
     fontSize: "max(16px, 1rem)",
     resize: "none",
-    paddingBottom: 16,
+    paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
     paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
     paddingRight: "calc(env(safe-area-inset-right) + 16px)",
     paddingTop: 8,

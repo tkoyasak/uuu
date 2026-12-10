@@ -26,7 +26,7 @@ interface Props {
 
 const monthOf = (date: string) => date.slice(0, 7);
 
-/** A calendar icon button that opens a month calendar upward; days with an entry get a dot, future days are disabled. */
+/** A calendar icon button that opens a month calendar; days with an entry get a dot, future days are disabled. */
 export function CalendarPopup(props: Props) {
   const navigate = useNavigate();
   const [open, setOpen] = createSignal(false);
@@ -84,8 +84,8 @@ export function CalendarPopup(props: Props) {
       </PopoverTrigger>
       <PopoverContent
         {...attrs(styles.popup)}
-        side="top"
-        align="start"
+        side="bottom"
+        align="end"
         sideOffset={8}
         aria-label="カレンダー"
       >
