@@ -1,15 +1,33 @@
 packages:
   - .
+
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
+overrides:
+  vite@*: "catalog:"
+
 allowBuilds:
   esbuild: true
   lightningcss: true
   sharp: true
   workerd: true
+
 permissions:
   "@cloudflare/oxlint-config":
     skills: true
-catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vite-plus: 1.9.0
-overrides:
-  vite@*: "catalog:"
+  "@solidjs/web":
+    skills: true
+  "@tanstack/solid-router":
+    skills: true
+  "@tanstack/solid-start":
+    skills: true
+  "@ui-sdk/core":
+    skills: true
+  arktype:
+    skills: true
+  drizzle-kit:
+    skills: true
+  solid-js:
+    skills: true
