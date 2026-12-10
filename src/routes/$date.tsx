@@ -7,10 +7,10 @@ import {
   AlertDialogTitle,
   createAlertDialogController,
 } from "@ui-sdk/solid/alert-dialog";
-import { Textarea } from "@ui-sdk/solid/textarea";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Show, createSignal, onSettled, untrack } from "solid-js";
 import { CalendarPopup } from "../components/CalendarPopup";
+import { MarkdownEditor } from "../components/MarkdownEditor";
 import { formatEntryDate } from "../lib/date";
 import { createAutosave } from "../lib/autosave";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../lib/draft";
@@ -125,14 +125,7 @@ function Editor(props: EditorProps) {
           保存できませんでした: {saveError()}
         </p>
       </Show>
-      <Textarea
-        {...attrs(styles.body)}
-        name="body"
-        aria-label="本文"
-        placeholder="今日のこと"
-        value={body()}
-        onValueChange={edit}
-      />
+      <MarkdownEditor label="本文" placeholder="今日のこと" value={body()} onValueChange={edit} />
       {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
       <AlertDialog controller={restoreDialog} dismissible={false}>
         <AlertDialogBackdrop {...attrs(styles.backdrop)} />
@@ -186,25 +179,6 @@ const styles = create({
     borderBottomColor: colors.line,
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
-  },
-  body: {
-    font: "inherit",
-    margin: 0,
-    borderStyle: "none",
-    flex: "1",
-    outline: "none",
-    backgroundColor: "transparent",
-    color: "inherit",
-    fontSize: "max(16px, 1rem)",
-    resize: "none",
-    paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
-    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
-    paddingRight: "calc(env(safe-area-inset-right) + 16px)",
-    paddingTop: 8,
-    width: "100%",
-    "::placeholder": {
-      color: colors.muted,
-    },
   },
   backdrop: {
     inset: 0,
