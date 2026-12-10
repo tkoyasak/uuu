@@ -55,8 +55,9 @@
   - `<name>.ts`: runs anywhere. In `entries`, the `SavedEntry` type, input
     schemas and `planSave`.
   - `components/`: the feature's UI.
-  - `src/libraries/date.ts`: entry dates and "today", used by every feature.
-  - `src/server/db.server.ts`: the D1 connection, shared by every feature.
+  - `src/libraries/`: code shared by every feature, with the same suffix
+    rule: `date.ts` (entry dates and "today") and `db.server.ts` (the D1
+    connection).
   - `src/components/`: components not tied to a feature (`DevStyleXInject`).
   - `src/styles/`: StyleX tokens and shared styles.
   - `src/routes/`: route definitions only; the entry page renders

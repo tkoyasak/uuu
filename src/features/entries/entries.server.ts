@@ -1,6 +1,6 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { entries } from "../../../db/schema";
-import { db } from "../../server/db.server";
+import { db } from "../../libraries/db.server";
 import { planSave } from "./entries";
 import type { SavedEntry } from "./entries";
 
