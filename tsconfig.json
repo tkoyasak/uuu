@@ -1,5 +1,5 @@
 {
-  "include": ["src", "db", "tests", "*.ts", ".cloudflare/types/index.d.ts"],
+  "include": ["src", "db", "tests", "lint", "*.ts", ".cloudflare/types/index.d.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "preserve",
