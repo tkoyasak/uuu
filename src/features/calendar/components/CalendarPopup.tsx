@@ -13,7 +13,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { useNavigate } from "@tanstack/solid-router";
 import { useServerFn } from "@tanstack/solid-start";
-import { createEffect, createSignal, onFlush } from "solid-js";
+import { createDeferred, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../../entries/entries.functions";
 import { colors, radii, shadows } from "../../../styles/tokens.stylex";
@@ -33,29 +33,17 @@ export function CalendarPopup(props: Props) {
   const fetchEntryDatesFn = useServerFn(fetchEntryDates);
   const [open, setOpen] = createSignal(false);
   const [month, setMonth] = createSignal(() => monthOf(props.date));
-  const [marked, setMarked] = createSignal<ReadonlySet<string>>(new Set());
-
-  // Load the dots for the month on screen whenever the popup is open.
-  createEffect(
-    () => (open() ? month() : null),
-    (shown) => {
-      if (shown === null) {
-        return;
-      }
-      let current = true;
-      const first = `${shown}-01`;
-      void fetchEntryDatesFn({ data: { from: startOfMonth(first), to: endOfMonth(first) } })
-        .catch(() => [])
-        .then((dates) => {
-          if (current) {
-            setMarked(new Set(dates));
-          }
-        });
-      return () => {
-        current = false;
-      };
-    },
-  );
+  // Dots for the month on screen: kept while closed and while the next month loads.
+  const marked = createDeferred<ReadonlySet<string>>((prev) => {
+    if (!open()) {
+      return prev ?? new Set();
+    }
+    const first = `${month()}-01`;
+    return fetchEntryDatesFn({ data: { from: startOfMonth(first), to: endOfMonth(first) } }).then(
+      (dates) => new Set(dates),
+      () => new Set(),
+    );
+  });
 
   return (
     <Popover
