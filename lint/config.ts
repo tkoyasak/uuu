@@ -1,5 +1,4 @@
 import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
-import stylexPlugin from "@stylexjs/eslint-plugin";
 import type { OxlintConfig } from "vite-plus/lint";
 
 export const lintConfig: OxlintConfig = {
@@ -21,9 +20,15 @@ export const lintConfig: OxlintConfig = {
     "vite-plus/prefer-vite-plus-imports": "error",
     "@ark/aot/precompilable": "error",
     "@ark/aot/warnings": "warn",
-    ...Object.fromEntries(
-      Object.keys(stylexPlugin.rules).map((rule) => [`@stylexjs/${rule}`, "error"]),
-    ),
+    "@stylexjs/valid-styles": "error",
+    "@stylexjs/sort-keys": "error",
+    "@stylexjs/valid-shorthands": "error",
+    "@stylexjs/enforce-extension": "error",
+    "@stylexjs/no-unused": "error",
+    "@stylexjs/no-legacy-contextual-styles": "error",
+    "@stylexjs/no-lookahead-selectors": "error",
+    "@stylexjs/no-nonstandard-styles": "error",
+    "@stylexjs/no-conflicting-props": "error",
   },
   overrides: [
     {

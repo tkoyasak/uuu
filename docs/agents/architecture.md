@@ -58,7 +58,7 @@
   staged-file rule live in `vite.config.ts`; lint (oxlint) lives in
   `lint/config.ts`, which `vite.config.ts` imports: `@cloudflare/oxlint-config`,
   type-aware, its `react/*` rules off; `@stylexjs/eslint-plugin` as an oxlint
-  JS plugin with every rule it exports as an error; `@ark/aot/eslint`'s
+  JS plugin with all its rules as errors; `@ark/aot/eslint`'s
   `precompilable` (error) and `warnings` (warn), loaded through
   `lint/ark-aot.js`, which re-exports its named `plugin` as the default export
   oxlint needs. `pnpm check`
