@@ -13,9 +13,12 @@ Mobile-first (iPhone Safari / home-screen web app), also used on a Mac browser.
 - At the top of the body, the date as a display-only `###### YYYY-MM-DD Day`
   heading (not part of the stored body), with the calendar icon button at the
   right of the same row. There is no saving indicator.
-- Below it, a full-height plain textarea (ui-sdk `Textarea`) showing the raw
-  body. No Markdown rendering, no preview. There is no save button.
-- Opening a date with no entry shows an empty textarea; the first save creates
+- Below it, a full-height CodeMirror 6 editor (`src/components/MarkdownEditor.tsx`)
+  showing the raw body with Markdown syntax highlighting only: headings and
+  strong are bold, emphasis italic; syntax marks, URLs and quotes muted. No
+  rendering, no preview, no lint or completion. It keeps the keyboard's
+  autocorrect, autocapitalize and spellcheck on. There is no save button.
+- Opening a date with no entry shows an empty editor; the first save creates
   it.
 - Saving is automatic (`src/lib/autosave.ts`): about 1 s after the last
   keystroke the body goes to the `saveEntryBody` server function. One save runs
