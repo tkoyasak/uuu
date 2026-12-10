@@ -12,6 +12,7 @@ import {
 } from "@ui-sdk/solid/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { useNavigate } from "@tanstack/solid-router";
+import { useServerFn } from "@tanstack/solid-start";
 import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { fetchEntryDates } from "../../entries/entries.functions";
@@ -29,6 +30,7 @@ const monthOf = (date: string) => date.slice(0, 7);
 /** A calendar icon button that opens a month calendar; days with an entry get a dot, future days are disabled. */
 export function CalendarPopup(props: Props) {
   const navigate = useNavigate();
+  const fetchEntryDatesFn = useServerFn(fetchEntryDates);
   const [open, setOpen] = createSignal(false);
   const [month, setMonth] = createSignal(() => monthOf(props.date));
   const [marked, setMarked] = createSignal<ReadonlySet<string>>(new Set());
@@ -42,7 +44,7 @@ export function CalendarPopup(props: Props) {
       }
       let current = true;
       const first = `${shown}-01`;
-      void fetchEntryDates({ data: { from: startOfMonth(first), to: endOfMonth(first) } })
+      void fetchEntryDatesFn({ data: { from: startOfMonth(first), to: endOfMonth(first) } })
         .catch(() => [])
         .then((dates) => {
           if (current) {

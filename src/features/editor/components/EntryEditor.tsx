@@ -7,6 +7,7 @@ import {
   AlertDialogTitle,
   createAlertDialogController,
 } from "@ui-sdk/solid/alert-dialog";
+import { useServerFn } from "@tanstack/solid-start";
 import { Show, createSignal, onSettled, untrack } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { formatEntryDate } from "../../../libraries/date";
@@ -30,11 +31,12 @@ export function EntryEditor(props: EntryEditorProps) {
   const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
   const [saveError, setSaveError] = createSignal<string | null>(null);
   const restoreDialog = createAlertDialogController();
+  const saveEntryBodyFn = useServerFn(saveEntryBody);
 
   const { date, opened } = untrack(() => props);
   const autosave = createAutosave({
     initial: opened?.body ?? "",
-    save: (text) => saveEntryBody({ data: { date, body: text } }),
+    save: (text) => saveEntryBodyFn({ data: { date, body: text } }),
     onStatus: (next, error) => {
       setSaveError(
         next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
