@@ -23,7 +23,7 @@ export interface AutosaveOptions {
  * follow-up save. A failed save stops (no retry loop); the next change retries.
  */
 export function createAutosave(options: AutosaveOptions): Autosave {
-  const { save, onStatus, onSaved, delayMs = 3000 } = options;
+  const { save, onStatus, onSaved, delayMs = 1000 } = options;
   let saved = options.initial;
   let latest = options.initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
