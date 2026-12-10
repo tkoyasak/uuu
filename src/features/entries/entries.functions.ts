@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
-import { isOpenableDate, todayIn } from "../../lib/date";
+import { isOpenableDate, todayIn } from "../../libraries/date";
 import { entryDatesInput, entryPageInput, saveEntryInput } from "./entries";
 import { getEntry, listEntryDates, saveEntry } from "./entries.server";
 
