@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { entryDatesInput, saveEntryInput } from "../src/lib/schemas";
+import { entryDatesInput, planSave, saveEntryInput } from "../src/features/entries/entries";
 
 describe("entryDatesInput", () => {
   it("accepts a range of real days", () => {
@@ -20,5 +20,16 @@ describe("saveEntryInput", () => {
 
   it("rejects a malformed date before the handler runs", () => {
     expect(saveEntryInput.allows({ date: "2026-12-8", body: "a" })).toBe(false);
+  });
+});
+
+describe("planSave", () => {
+  it("deletes the entry when the body is blank, so there is no separate delete button", () => {
+    expect(planSave("")).toEqual({ kind: "delete" });
+    expect(planSave("  \n\t ")).toEqual({ kind: "delete" });
+  });
+
+  it("stores the body verbatim, including surrounding whitespace", () => {
+    expect(planSave("  今日は晴れ\n")).toEqual({ kind: "upsert", body: "  今日は晴れ\n" });
   });
 });

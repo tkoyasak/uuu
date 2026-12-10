@@ -14,9 +14,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { useNavigate } from "@tanstack/solid-router";
 import { createEffect, createSignal, onFlush } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
-import { fetchEntryDates } from "../server/entries";
-import { colors, radii, shadows } from "../styles/tokens.stylex";
-import { buttons } from "../styles/buttons";
+import { fetchEntryDates } from "../../entries/entries.functions";
+import { colors, radii, shadows } from "../../../styles/tokens.stylex";
+import { buttons } from "../../../styles/buttons";
 
 interface Props {
   /** The open entry date. */

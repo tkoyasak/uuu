@@ -1,8 +1,8 @@
 import { redirect } from "@tanstack/solid-router";
 import { createServerFn } from "@tanstack/solid-start";
-import { isOpenableDate, todayIn } from "../lib/date";
-import { getEntry, listEntryDates, saveEntry } from "../lib/entries";
-import { entryDatesInput, entryPageInput, saveEntryInput } from "../lib/schemas";
+import { todayIn } from "../../libraries/date";
+import { entryDatesInput, entryPageInput, saveEntryInput } from "./entries";
+import { listEntryDates, openEntryPage, saveEntry } from "./entries.server";
 
 /** Redirect to today's entry page; "today" is always the server's ({@link todayIn}). */
 export const redirectToToday = createServerFn().handler(() => {
@@ -14,22 +14,18 @@ export const loadEntryPage = createServerFn()
   .validator(entryPageInput)
   .handler(async ({ data: date }) => {
     const today = todayIn();
-    if (!isOpenableDate(date, today)) {
+    const page = await openEntryPage(date, today);
+    if (page === null) {
       throw redirect({ to: "/$date", params: { date: today } });
     }
-    return { date, today, entry: await getEntry(date) };
+    return page;
   });
 
 export const saveEntryBody = createServerFn({ method: "POST" })
   .validator(saveEntryInput)
-  .handler(async ({ data }) => {
-    if (!isOpenableDate(data.date, todayIn())) {
-      throw new Error("この日付には保存できません");
-    }
-    await saveEntry(data.date, data.body);
-  });
+  .handler(({ data }) => saveEntry(data, todayIn(), new Date()));
 
 /** Dates with an entry in a range, for the calendar's dots. */
 export const fetchEntryDates = createServerFn()
   .validator(entryDatesInput)
-  .handler(({ data }) => listEntryDates(data.from, data.to));
+  .handler(({ data }) => listEntryDates(data));

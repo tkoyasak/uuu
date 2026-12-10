@@ -1,16 +1,11 @@
 import { type } from "arktype";
+import type { SavedEntry } from "../entries/entries";
 
 /** Unsaved text for one entry date, kept in this device's localStorage. */
 export interface Draft {
   body: string;
   /** ISO timestamp of the last keystroke. */
   savedAt: string;
-}
-
-/** What the server has for the entry date, or `null` when there is no entry. */
-export interface SavedEntry {
-  body: string;
-  updatedAt: string;
 }
 
 const draftKey = (date: string) => `uuu:draft:${date}`;
