@@ -68,8 +68,9 @@
 
 ## Tooling
 
-- pnpm with versions from `mise.toml`. Scripts: `pnpm dev`, `pnpm test`,
-  `pnpm check`, `pnpm build`.
+- pnpm, with Node and pnpm versions set by `devEngines` in `package.json`
+  (pnpm fails on a mismatched Node or pnpm; it downloads neither). Scripts:
+  `pnpm dev`, `pnpm test`, `pnpm check`, `pnpm build`.
 - [Vite+](https://viteplus.dev) (`vite-plus`, the `vp` CLI) runs dev, build,
   test, format and lint; `vite` is aliased to `@voidzero-dev/vite-plus-core`
   through the pnpm catalog in `pnpm-workspace.yaml`. Format (oxfmt), lint
