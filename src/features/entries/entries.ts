@@ -1,5 +1,5 @@
 import { type } from "arktype";
-import { EntryDate } from "../../libraries/date";
+import { EntryDate } from "../../lib/date";
 
 // Kept apart from entries.functions.ts: @ark/aot can't precompile definitions in modules TanStack Start rewrites.
 

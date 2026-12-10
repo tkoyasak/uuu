@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/solid/alert-dialog";
 import { Show, createSignal, onSettled, untrack } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
-import { formatEntryDate } from "../../../libraries/date";
+import { formatEntryDate } from "../../../lib/date";
 import { buttons } from "../../../styles/buttons";
 import { colors, radii, shadows } from "../../../styles/tokens.stylex";
 import { CalendarPopup } from "../../calendar/components/CalendarPopup";

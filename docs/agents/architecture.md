@@ -47,15 +47,18 @@
 - **Code layout**: one folder
   per feature under `src/features/` (`entries`, `editor`, `calendar`); the
   file suffix says where it runs. Dependencies point
-  `routes / components → *.functions.ts → *.server.ts`; the build enforces it.
+  `routes / components → *.functions.ts → *.server.ts`; the build rejects any
+  `*.server.*` import from client code, nothing more.
   - `<name>.functions.ts`: server functions, the only server entrance for UI
-    code.
-  - `<name>.server.ts`: server only. In `entries`, the rules applied on the
-    server and the D1 queries (through `db` in `src/server/db.server.ts`).
+    code. They apply the date rule (`isOpenableDate`) and choose the response.
+  - `<name>.server.ts`: server only. In `entries`, the D1 queries.
   - `<name>.ts`: runs anywhere. In `entries`, the `SavedEntry` type, input
     schemas and `planSave`.
   - `components/`: the feature's UI.
-  - `src/libraries/date.ts`: entry dates and "today", used by every feature.
+  - `src/lib/`: code shared by every feature: `date.ts` (entry dates and
+    "today") and `db.server.ts` (the D1 connection).
+  - `src/components/`: components not tied to a feature (`DevStyleXInject`).
+  - `src/styles/`: StyleX tokens and shared styles.
   - `src/routes/`: route definitions only; the entry page renders
     `EntryEditor` from the editor feature.
   - Tests in `tests/`.
