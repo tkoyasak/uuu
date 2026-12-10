@@ -10,9 +10,9 @@ Mobile-first (iPhone Safari / home-screen web app), also used on a Mac browser.
 
 ## Entry page
 
-- A fixed top bar: the entry date (a heading whose button opens the calendar
-  popup) and, while a save is pending or running, a muted "保存中…". It stays
-  visible when the iPhone keyboard is open.
+- At the top of the body, the date as a display-only `###### YYYY-MM-DD Day`
+  heading (not part of the stored body), with the calendar icon button at the
+  right of the same row. There is no saving indicator.
 - Below it, a full-height plain textarea (ui-sdk `Textarea`) showing the raw
   body. No Markdown rendering, no preview. There is no save button.
 - Opening a date with no entry shows an empty textarea; the first save creates
@@ -39,7 +39,7 @@ Mobile-first (iPhone Safari / home-screen web app), also used on a Mac browser.
 ## Calendar popup
 
 - ui-sdk `Popover` (`presentation="auto"`: a bottom sheet on small touch
-  screens) opened by the date in the top bar, holding a ui-sdk `Calendar`
+  screens) opened by the calendar icon at the top right, holding a ui-sdk `Calendar`
   (`en-US`, short weekday and month names, weeks start on Sunday).
 - Days with an entry show a dot, fetched with the `fetchEntryDates` server
   function for the visible month while the popup is open.
