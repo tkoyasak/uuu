@@ -1,0 +1,194 @@
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  createAlertDialogController,
+} from "@ui-sdk/solid/alert-dialog";
+import { Show, createSignal, onSettled, untrack } from "solid-js";
+import { attrs, create } from "@stylexjs/stylex";
+import { formatEntryDate } from "../../../libraries/date";
+import { buttons } from "../../../styles/buttons";
+import { colors, radii, shadows } from "../../../styles/tokens.stylex";
+import { CalendarPopup } from "../../calendar/components/CalendarPopup";
+import { saveEntryBody } from "../../entries/entries.functions";
+import type { SavedEntry } from "../../entries/entries";
+import { createAutosave } from "../autosave";
+import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../draft";
+import { MarkdownEditor } from "./MarkdownEditor";
+
+export interface EntryEditorProps {
+  date: string;
+  today: string;
+  opened: SavedEntry | null;
+}
+
+/** The entry page body: heading, calendar, editor, autosave and draft restore for one entry date. */
+export function EntryEditor(props: EntryEditorProps) {
+  const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
+  const [saveError, setSaveError] = createSignal<string | null>(null);
+  const restoreDialog = createAlertDialogController();
+
+  const { date, opened } = untrack(() => props);
+  const autosave = createAutosave({
+    initial: opened?.body ?? "",
+    save: (text) => saveEntryBody({ data: { date, body: text } }),
+    onStatus: (next, error) => {
+      setSaveError(
+        next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
+      );
+    },
+    // Keep the draft if more was typed while this save was in flight.
+    onSaved: (saved) => {
+      if (body() === saved) {
+        clearDraft(date);
+      }
+    },
+  });
+
+  const edit = (text: string) => {
+    setBody(text);
+    writeDraft(date, text);
+    autosave.change(text);
+  };
+
+  onSettled(() => {
+    const draft = readDraft(date);
+    if (!shouldOfferRestore(draft, opened)) {
+      clearDraft(date);
+      return;
+    }
+    const asking = new AbortController();
+    void restoreDialog.open({ signal: asking.signal }).then((result) => {
+      if (result.returnValue === "restore") {
+        edit(draft.body);
+      } else if (result.returnValue === "discard") {
+        clearDraft(date);
+      }
+    });
+    return () => asking.abort();
+  });
+
+  // Leaving the date (the keyed editor unmounts) or hiding the page (iPhone backgrounding) saves at once.
+  const flushWhenHidden = () => {
+    if (document.visibilityState === "hidden") {
+      void autosave.flush();
+    }
+  };
+  onSettled(() => {
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      void autosave.flush();
+    };
+  });
+
+  return (
+    <div {...attrs(styles.entry)}>
+      <header {...attrs(styles.header)}>
+        <h1 {...attrs(styles.heading)}>
+          <span {...attrs(styles.muted)} aria-hidden="true">
+            ######{" "}
+          </span>
+          {formatEntryDate(props.date)}
+        </h1>
+        <CalendarPopup date={props.date} today={props.today} />
+      </header>
+      <Show when={saveError() !== null}>
+        <p {...attrs(styles.error)} role="alert">
+          保存できませんでした: {saveError()}
+        </p>
+      </Show>
+      <MarkdownEditor label="本文" placeholder="今日のこと" value={body()} onValueChange={edit} />
+      {/* Only the two answers close it, so the draft is cleared only on an explicit discard. */}
+      <AlertDialog controller={restoreDialog} dismissible={false}>
+        <AlertDialogBackdrop {...attrs(styles.backdrop)} />
+        <AlertDialogContent {...attrs(styles.dialog)}>
+          <AlertDialogTitle {...attrs(styles.dialogTitle)}>書きかけがあります</AlertDialogTitle>
+          <AlertDialogDescription {...attrs(styles.dialogDescription)}>
+            保存していない書きかけを復元しますか？
+          </AlertDialogDescription>
+          <div {...attrs(styles.dialogActions)}>
+            <AlertDialogClose {...attrs(buttons.text)} value="discard">
+              破棄
+            </AlertDialogClose>
+            <AlertDialogClose {...attrs(buttons.base, buttons.save)} value="restore">
+              復元
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+const styles = create({
+  entry: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100dvh",
+  },
+  header: {
+    alignItems: "center",
+    display: "flex",
+    paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
+    paddingRight: "calc(env(safe-area-inset-right) + 8px)",
+    paddingTop: "calc(env(safe-area-inset-top) + 8px)",
+  },
+  heading: {
+    margin: 0,
+    flex: "1",
+    fontFamily: "inherit",
+    fontSize: "max(16px, 1rem)",
+    fontWeight: "inherit",
+  },
+  muted: {
+    color: colors.muted,
+  },
+  error: {
+    margin: 0,
+    paddingBlock: 8,
+    paddingInline: 16,
+    color: colors.accent,
+    borderBottomColor: colors.line,
+    borderBottomStyle: "solid",
+    borderBottomWidth: 1,
+  },
+  backdrop: {
+    inset: 0,
+    backgroundColor: "rgb(0 0 0 / 30%)",
+    position: "fixed",
+  },
+  dialog: {
+    padding: 20,
+    borderColor: colors.line,
+    borderRadius: radii.card,
+    borderStyle: "solid",
+    borderWidth: 1,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.popup,
+    color: colors.fg,
+    position: "fixed",
+    translate: "-50% -50%",
+    left: "50%",
+    top: "30%",
+    width: "min(360px, calc(100vw - 32px))",
+  },
+  dialogTitle: {
+    fontSize: 17,
+    marginBottom: 4,
+    marginTop: 0,
+  },
+  dialogDescription: {
+    color: colors.muted,
+    marginBottom: 16,
+    marginTop: 0,
+  },
+  dialogActions: {
+    gap: 8,
+    display: "flex",
+    justifyContent: "flex-end",
+  },
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseDraft, shouldOfferRestore } from "../src/lib/draft";
+import { parseDraft, shouldOfferRestore } from "../src/features/editor/draft";
 
 describe("parseDraft", () => {
   it("reads a stored draft", () => {

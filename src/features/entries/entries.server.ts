@@ -1,12 +1,8 @@
-import { env } from "cloudflare:workers";
 import { and, asc, eq, gte, lte } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
-import { entries } from "../../db/schema";
-import type { SavedEntry } from "./draft";
-import { planSave } from "./save-plan";
-
-// Server-only: reached through the server functions in src/server/entries.ts.
-const db = drizzle(env.DB);
+import { entries } from "../../../db/schema";
+import { db } from "../../libraries/db.server";
+import { planSave } from "./entries";
+import type { SavedEntry } from "./entries";
 
 export async function getEntry(date: string): Promise<SavedEntry | null> {
   const [row] = await db
@@ -17,7 +13,7 @@ export async function getEntry(date: string): Promise<SavedEntry | null> {
 }
 
 /** Upserts the entry, or deletes it when the body is blank. */
-export async function saveEntry(date: string, body: string, now: Date = new Date()): Promise<void> {
+export async function saveEntry(date: string, body: string, now: Date): Promise<void> {
   const plan = planSave(body);
   if (plan.kind === "delete") {
     await db.delete(entries).where(eq(entries.date, date));
@@ -31,11 +27,11 @@ export async function saveEntry(date: string, body: string, now: Date = new Date
 }
 
 /** Dates with an entry between `from` and `to`, inclusive. */
-export async function listEntryDates(from: string, to: string): Promise<Array<string>> {
+export async function listEntryDates(range: { from: string; to: string }): Promise<Array<string>> {
   const rows = await db
     .select({ date: entries.date })
     .from(entries)
-    .where(and(gte(entries.date, from), lte(entries.date, to)))
+    .where(and(gte(entries.date, range.from), lte(entries.date, range.to)))
     .orderBy(asc(entries.date));
   return rows.map((row) => row.date);
 }

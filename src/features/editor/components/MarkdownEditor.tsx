@@ -6,7 +6,7 @@ import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { createEffect, onSettled } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
-import { colors } from "../styles/tokens.stylex";
+import { colors } from "../../../styles/tokens.stylex";
 
 interface Props {
   value: string;
