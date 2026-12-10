@@ -17,7 +17,7 @@ Mobile-first (iPhone Safari / home-screen web app), also used on a Mac browser.
   body. No Markdown rendering, no preview. There is no save button.
 - Opening a date with no entry shows an empty textarea; the first save creates
   it.
-- Saving is automatic (`src/lib/autosave.ts`): about 3 s after the last
+- Saving is automatic (`src/lib/autosave.ts`): about 1 s after the last
   keystroke the body goes to the `saveEntryBody` server function. One save runs
   at a time; edits made meanwhile are saved by a follow-up save. A failed save
   shows an error alert and stops; the next edit retries.
