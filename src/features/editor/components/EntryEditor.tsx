@@ -8,7 +8,7 @@ import {
   createAlertDialogController,
 } from "@ui-sdk/solid/alert-dialog";
 import { useServerFn } from "@tanstack/solid-start";
-import { Show, createSignal, onSettled, untrack } from "solid-js";
+import { Show, createSignal, onSettled } from "solid-js";
 import { attrs, create } from "@stylexjs/stylex";
 import { formatEntryDate } from "../../../libraries/date";
 import { buttons } from "../../../styles/buttons";
@@ -16,6 +16,7 @@ import { colors, radii, shadows } from "../../../styles/tokens.stylex";
 import { CalendarPopup } from "../../calendar/components/CalendarPopup";
 import { saveEntryBody } from "../../entries/entries.functions";
 import type { SavedEntry } from "../../entries/entries";
+import type { Autosave } from "../autosave";
 import { createAutosave } from "../autosave";
 import { clearDraft, readDraft, shouldOfferRestore, writeDraft } from "../draft";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -28,38 +29,52 @@ export interface EntryEditorProps {
 
 /** The entry page body: heading, calendar, editor, autosave and draft restore for one entry date. */
 export function EntryEditor(props: EntryEditorProps) {
-  const [body, setBody] = createSignal(untrack(() => props.opened?.body ?? ""));
+  const [body, setBody] = createSignal(() => props.opened?.body ?? "");
   const [saveError, setSaveError] = createSignal<string | null>(null);
   const restoreDialog = createAlertDialogController();
   const saveEntryBodyFn = useServerFn(saveEntryBody);
-
-  const { date, opened } = untrack(() => props);
-  const autosave = createAutosave({
-    initial: opened?.body ?? "",
-    save: (text) => saveEntryBodyFn({ data: { date, body: text } }),
-    onStatus: (next, error) => {
-      setSaveError(
-        next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
-      );
-    },
-    // Keep the draft if more was typed while this save was in flight.
-    onSaved: (saved) => {
-      if (body() === saved) {
-        clearDraft(date);
-      }
-    },
-  });
+  // Assigned on mount: saving only happens in the browser, starting from the body as opened.
+  let autosave!: Autosave;
 
   const edit = (text: string) => {
     setBody(text);
-    writeDraft(date, text);
+    writeDraft(props.date, text);
     autosave.change(text);
   };
 
+  // Leaving the date (the keyed editor unmounts) or hiding the page (iPhone backgrounding) saves at once.
   onSettled(() => {
-    const draft = readDraft(date);
-    if (!shouldOfferRestore(draft, opened)) {
-      clearDraft(date);
+    autosave = createAutosave({
+      initial: props.opened?.body ?? "",
+      save: (text) => saveEntryBodyFn({ data: { date: props.date, body: text } }),
+      onStatus: (next, error) => {
+        setSaveError(
+          next === "error" ? (error instanceof Error ? error.message : String(error)) : null,
+        );
+      },
+      // Keep the draft if more was typed while this save was in flight.
+      onSaved: (saved) => {
+        if (body() === saved) {
+          clearDraft(props.date);
+        }
+      },
+    });
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") {
+        void autosave.flush();
+      }
+    };
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      void autosave.flush();
+    };
+  });
+
+  onSettled(() => {
+    const draft = readDraft(props.date);
+    if (!shouldOfferRestore(draft, props.opened)) {
+      clearDraft(props.date);
       return;
     }
     const asking = new AbortController();
@@ -67,24 +82,10 @@ export function EntryEditor(props: EntryEditorProps) {
       if (result.returnValue === "restore") {
         edit(draft.body);
       } else if (result.returnValue === "discard") {
-        clearDraft(date);
+        clearDraft(props.date);
       }
     });
     return () => asking.abort();
-  });
-
-  // Leaving the date (the keyed editor unmounts) or hiding the page (iPhone backgrounding) saves at once.
-  const flushWhenHidden = () => {
-    if (document.visibilityState === "hidden") {
-      void autosave.flush();
-    }
-  };
-  onSettled(() => {
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      void autosave.flush();
-    };
   });
 
   return (
