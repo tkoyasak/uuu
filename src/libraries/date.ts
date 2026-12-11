@@ -16,16 +16,7 @@ export function todayIn(now: Date = new Date()): string {
 }
 
 /** An entry date: a real calendar day written as `YYYY-MM-DD`. */
-export const EntryDate = type(/^\d{4}-\d{2}-\d{2}$/).narrow((value, ctx) => {
-  const [year = 0, month = 0, day = 0] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    (date.getUTCFullYear() === year &&
-      date.getUTCMonth() === month - 1 &&
-      date.getUTCDate() === day) ||
-    ctx.mustBe("a real calendar day")
-  );
-});
+export const EntryDate = type("string.date.iso.date");
 
 /** Whether `value` is a real calendar day written as `YYYY-MM-DD`. */
 export function isEntryDate(value: string): boolean {
