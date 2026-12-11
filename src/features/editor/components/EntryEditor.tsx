@@ -27,7 +27,6 @@ export interface EntryEditorProps {
   opened: SavedEntry | null;
 }
 
-/** The entry page body: heading, calendar, editor, autosave and draft restore for one entry date. */
 export function EntryEditor(props: EntryEditorProps) {
   const [body, setBody] = createSignal(() => props.opened?.body ?? "");
   const [saveError, setSaveError] = createSignal<string | null>(null);

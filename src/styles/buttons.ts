@@ -21,10 +21,10 @@ export const buttons = create({
   icon: {
     backgroundColor: {
       default: "transparent",
-      ":hover:not(:disabled, [aria-disabled='true'])": colors.line,
+      ":hover:not([data-disabled])": colors.line,
     },
-    cursor: { "[aria-disabled='true']": "default", default: "pointer", ":disabled": "default" },
-    opacity: { "[aria-disabled='true']": 0.3, default: null, ":disabled": 0.3 },
+    cursor: { "[data-disabled]": "default", default: "pointer" },
+    opacity: { "[data-disabled]": 0.3, default: null },
   },
   save: {
     paddingBlock: 0,

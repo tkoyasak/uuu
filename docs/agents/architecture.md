@@ -12,7 +12,7 @@
   ui-sdk's `data-*` state attributes; shared button styles live in
   `src/styles/buttons.ts`. Tokens (colors, radii, shadow) and dark mode are
   `defineVars` in `src/styles/tokens.stylex.ts`. `src/styles/global.css` holds only the
-  `@layer ui-sdk` declaration and global resets. In dev, `DevStyleXInject` (`src/components/DevStyleXInject.tsx`, rendered in the root `<head>`) links `/virtual:stylex.css` and imports the StyleX HMR runtime; the build appends
+  `@ui-sdk/core/layer.css` import and global resets. In dev, `DevStyleXInject` (`src/components/DevStyleXInject.tsx`, rendered in the root `<head>`) links `/virtual:stylex.css` and imports the StyleX HMR runtime; the build appends
   the generated CSS to `global.css`.
 - **Editor**: the entry body is CodeMirror 6 with `markdownLanguage` only (not
   `markdown()`, which bundles the HTML, CSS and JS languages). StyleX can't

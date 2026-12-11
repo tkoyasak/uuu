@@ -20,20 +20,17 @@ import { colors, radii, shadows } from "../../../styles/tokens.stylex";
 import { buttons } from "../../../styles/buttons";
 
 interface Props {
-  /** The open entry date. */
   date: string;
   today: string;
 }
 
 const monthOf = (date: string) => date.slice(0, 7);
 
-/** A calendar icon button that opens a month calendar; days with an entry get a dot, future days are disabled. */
 export function CalendarPopup(props: Props) {
   const navigate = useNavigate();
   const fetchEntryDatesFn = useServerFn(fetchEntryDates);
   const [open, setOpen] = createSignal(false);
   const [month, setMonth] = createSignal(() => monthOf(props.date));
-  // Dots for the month on screen: kept while closed and while the next month loads.
   const marked = createDeferred<ReadonlySet<string>>((prev) => {
     if (!open()) {
       return prev ?? new Set();
@@ -120,7 +117,6 @@ export function CalendarPopup(props: Props) {
                     marked().has(cell.date) && styles.marked,
                     marked().has(cell.date) && cell.date === props.date && styles.markedSelected,
                   )}
-                  data-marked={marked().has(cell.date) ? "" : undefined}
                 >
                   {Number(cell.date.slice(8))}
                 </CalendarDay>
