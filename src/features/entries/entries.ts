@@ -9,11 +9,11 @@ export interface SavedEntry {
   updatedAt: string;
 }
 
-export const entryPageInput = type("string");
+export const EntryPageInput = type("string");
 
-export const saveEntryInput = type({ date: EntryDate, body: "string <= 200000" });
+export const SaveEntryInput = type({ date: EntryDate, body: "string <= 200000" });
 
-export const entryDatesInput = type({ from: EntryDate, to: EntryDate });
+export const EntryDatesInput = type({ from: EntryDate, to: EntryDate });
 
 export type SavePlan = { kind: "delete" } | { kind: "upsert"; body: string };
 
